@@ -72,6 +72,38 @@ Setup: `finetune_chronos.py`, Chronos-T5-mini (20M), 100 toko → 3.093 deret �
 
 **Fine-tuning memberi perbaikan nyata tapi sederhana** atas zero-shot (WAPE micro 0,520 → 0,512; MAE 15,66 → 15,44), dan model akhir mengalahkan ma7 di WAPE (kedua agregasi) serta MAE — **tapi kalah di MASE** (0,964 vs 0,949). Sebagian besar kemampuan datang dari bobot pretrained, bukan dari fine-tuning kami; itu dilaporkan apa adanya.
 
+### Sapuan hyperparameter (semua: seed 42, num_samples 100, split identik)
+
+| lr | epoch | MASE | WAPE macro | **WAPE micro** | MAE | catatan |
+|---|---|---|---|---|---|---|
+| 5e-6 | 3 | 0,995 | 0,574 | 0,535 | 16,12 | jelas terburuk — undertrained |
+| 1e-5 | 3 | 0,972 | 0,561 | 0,519 | 15,64 | setara zero-shot |
+| 1e-5 | 8 | 0,973 | 0,553 | 0,516 | 15,55 | 2,7× waktu, hanya +0,6% |
+| **3e-5** | 3 | **0,964** | **0,552** | **0,512** | **15,43** | terbaik (seri) |
+| **1e-4** | 3 | **0,964** | 0,556 | **0,512** | 15,44 | terbaik (seri) — dipakai |
+| *zero-shot* | — | *0,973* | *0,569* | *0,520* | *15,66* | pembanding |
+| *ma7* | — | *0,949* | *0,632* | *0,517* | *15,59* | baseline |
+
+### Lantai derau — diukur, supaya klaim tidak melebihi bukti
+
+Checkpoint **yang sama** (lr 1e-4) dievaluasi dengan 4 seed berbeda pada `num_samples=100`:
+
+| seed | MASE | WAPE macro | WAPE micro | MAE |
+|---|---|---|---|---|
+| 1 | 0,963 | 0,557 | 0,512 | 15,44 |
+| 42 | 0,964 | 0,556 | 0,512 | 15,44 |
+| 123 | 0,965 | 0,555 | 0,513 | 15,46 |
+| 777 | 0,968 | 0,558 | 0,514 | 15,49 |
+
+→ **derau ±0,002 WAPE micro (±0,2%)**. Konsekuensi untuk klaim kami:
+
+- Keunggulan atas ma7 (0,512 vs 0,517 = **0,005**) adalah **~2,5× lantai derau** → **nyata, walau kecil**.
+- Selisih lr 3e-5 vs 1e-4 (keduanya 0,512) **di dalam derau** → keduanya seri; memilih salah satunya sebagai "pemenang" tidak berdasar. Kami memakai lr 1e-4.
+- lr 5e-6 (0,535) jelas di luar derau → benar-benar lebih buruk.
+- Epoch 3 → 8 hanya +0,6% (0,519 → 0,516) dengan 2,7× waktu latih → **tidak sepadan**; kami berhenti di 3 epoch.
+
+Tanpa mengukur lantai derau, sapuan hyperparameter apa pun di skala ini tidak bisa dibedakan dari kebetulan — inilah yang membuat kesimpulan awal kami salah dua kali.
+
 ### ⚠️ Jebakan 1: macro vs micro WAPE membalik kesimpulan
 
 Awalnya kami hanya merata-ratakan WAPE per SKU (**macro**) dan menyimpulkan model "10% lebih baik dari baseline". Itu **menyesatkan**: dengan **micro**-WAPE (definisi baku: `sum|e| / sum|y|` global, terbobot volume), baseline ma7 justru sempat menang.
