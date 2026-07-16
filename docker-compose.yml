@@ -1,0 +1,16 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # checkpoint model fine-tuned di-mount (di-load statis saat startup — PRD §7.3)
+      - ./model/checkpoints:/app/model/checkpoints:ro
+      - ./data/demo:/app/data/demo:ro
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
