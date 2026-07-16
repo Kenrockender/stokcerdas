@@ -4,7 +4,7 @@ Sistem rekomendasi pengadaan stok berbasis forecasting AI untuk UMKM retail — 
 
 Upload riwayat penjualan (CSV) → forecast permintaan 7–14 hari per SKU (model time-series fine-tuned) → rule engine membandingkan forecast vs stok & sisa umur simpan → rekomendasi pengadaan dalam bahasa natural.
 
-> **Status: scaffold awal.** Endpoint dan UI sudah jalan end-to-end dengan logika baseline placeholder; model fine-tuned dan rule engine final menyusul (lihat [PLAN.md](PLAN.md)).
+> **Status: aplikasi jalan end-to-end dengan forecaster baseline.** Validasi input, rule engine (formula PRD §10), dan pilihan dataset demo sudah final; forecaster naive akan di-swap ke model Chronos fine-tuned tanpa mengubah kode lain (set env `MODEL_BACKEND=chronos` + checkpoint di `model/checkpoints/`). Progres: [PLAN.md](PLAN.md).
 
 ## Menjalankan (Docker — cara yang dipakai juri)
 
@@ -17,7 +17,7 @@ docker compose up --build
 - Frontend: http://localhost:3000
 - Backend API docs (Swagger): http://localhost:8000/docs
 
-Lalu upload contoh CSV dari [`data/demo/`](data/demo/) di halaman utama.
+Lalu upload contoh CSV dari [`data/demo/`](data/demo/) di halaman utama, **atau klik tombol dataset demo** — tidak perlu menyiapkan file sendiri.
 
 ## Menjalankan tanpa Docker (untuk development)
 
@@ -38,6 +38,22 @@ cd frontend
 npm install
 npm run dev
 ```
+
+Test backend:
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest tests
+```
+
+## Perilaku input & catatan teknis
+
+- Baris dengan nilai negatif/non-angka atau duplikat (sku_id + tanggal) di-skip dan dilaporkan di ringkasan; tanggal salah format atau kolom wajib hilang menolak file dengan pesan yang menyebut baris/kolomnya.
+- SKU dengan riwayat < 14 hari mendapat status "data belum cukup" (tidak di-forecast diam-diam).
+- Tanggal tanpa baris dianggap tidak ada penjualan (0 unit) — asumsi wajar untuk catatan kasir.
+- Rekomendasi mengikuti formula PRD §10: safety stock `B = z × σ_e` (service level ~90%), horizon permintaan efektif dipotong ke `min(7 hari, sisa umur simpan)` untuk produk perishable. Parameter di [`backend/app/config.py`](backend/app/config.py).
+- Backend forecaster dipilih via env `MODEL_BACKEND`: `naive` (default saat ini) atau `chronos` (checkpoint fine-tuned).
 
 ## Format CSV input
 
