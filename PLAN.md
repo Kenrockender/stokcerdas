@@ -56,7 +56,7 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 
 ### Track Model (ML)
 - [x] **ML5** — Penanganan censored demand: `preprocessing.py`, **sudah dijalankan di dataset asli**; 2 bug ditemukan & diperbaiki (jendela jam 24h→6-22 yang menyebabkan koreksi 16×; skala penjualan ternormalisasi). Regression test terkunci
-- [x] **ML6** — Sintesis `stok_saat_ini` + `sisa_umur_simpan_hari`; threshold stockout dikalibrasi ke distribusi asli (median split — tebakan absolut 0,15 ternyata menggolongkan 99% SKU "sering stockout"). Konstanta days-of-cover **belum di-anchor ke Kaggle inventory dataset** (butuh Kaggle API, TODO tim)
+- [x] **ML6** — Sintesis `stok_saat_ini` + `sisa_umur_simpan_hari`; threshold stockout dikalibrasi ke distribusi asli (median split — tebakan absolut 0,15 ternyata menggolongkan 99% SKU "sering stockout"). **Days-of-cover sudah dikalibrasi ke dataset acuan kedua (Kaggle)** via `calibrate_days_of_cover.py` — acuan ternyata sintetik-flat (std 0,051) sehingga hanya rasio sebarannya yang dipakai, titik tengah di-anchor ke siklus order 7 hari (lihat PRD §8.1)
 - [ ] **ML7** — Mulai fine-tuning Chronos di subset kerja; simpan konfigurasi & log tiap run (bahan "proses iteratif" di proposal)
 - [ ] **ML8** — Generate **dataset demo** (CSV kecil sesuai kontrak §7.4) → commit ke `data/demo/`
 

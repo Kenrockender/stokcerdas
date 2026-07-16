@@ -114,13 +114,40 @@ SHELF_LIFE_TIERS_DAYS: list[tuple[float, tuple[int, int] | None]] = [
 ]
 
 # stok_saat_ini synthesis (ML6): "days of cover" = stok_saat_ini / avg_demand_harian.
-# Referensi range diturunkan dari pola umum dataset inventory ritel publik
-# (mis. Kaggle "Retail Store Inventory Forecasting Dataset", PRD §8.1) --
-# BELUM dikalibrasi presisi ke distribusi asli Kaggle tsb (butuh akses
-# internet/Kaggle API yang tidak tersedia saat modul ini ditulis). TODO tim:
-# unduh dataset itu, cek kolom `Inventory Level`, sesuaikan dua konstanta ini.
-DAYS_OF_COVER_RANGE_SERING_STOCKOUT = (0.5, 3.0)   # toko sering kehabisan stok
-DAYS_OF_COVER_RANGE_JARANG_STOCKOUT = (3.0, 10.0)  # toko jarang kehabisan stok
+#
+# Dikalibrasi terhadap dataset acuan PRD §8.1 -- Kaggle "Retail Store Inventory
+# Forecasting Dataset" (punya kolom `Inventory Level` eksplisit). Diukur ulang
+# lewat `calibrate_days_of_cover.py` (reproducible, 17 Juli 2026):
+#     per observasi harian: min 0.34 | p5 0.53 | median 2.00 | p95 3.50 | max 3.95
+#     per SKU (rata-rata) : median 2.02 | std 0.051
+#
+# TEMUAN: dataset acuan itu TIDAK LAYAK dipakai sebagai anchor ABSOLUT, karena
+#   (a) std antar-SKU cuma 0.051 dan SETIAP kategori mendarat di ~2.00 persis
+#       -> jelas sintetik dengan aturan stok tetap (~2x penjualan harian);
+#       sebaran flat-nya artefak generator, bukan perilaku ritel nyata;
+#   (b) mode ritelnya beda jauh dari persona kita -- cover ~2 hari adalah pola
+#       peritel yang restock harian, sedangkan target produk ini toko kelontong
+#       yang order MINGGUAN (karena itu horizon forecast = 7 hari);
+#   (c) kategorinya Electronics/Furniture/Toys/Clothing -- siklus pengadaannya
+#       tidak sebanding dengan warung.
+# Bukti (c) bahwa memakainya sebagai anchor absolut merusak: dengan cover
+# dibatasi <=3.5 hari sementara rule engine membandingkan ke permintaan 7 hari,
+# TIDAK MUNGKIN ada SKU yang kelebihan stok -- 100% rekomendasi jadi "tambah
+# order" dan cabang "risiko kadaluarsa" tidak pernah tereksekusi.
+#
+# KEPUTUSAN: acuan dipakai untuk RASIO SEBARAN relatifnya saja (masih
+# informatif: seberapa lebar cover antar-observasi), sedangkan TITIK TENGAHnya
+# di-anchor ke siklus order persona produk ini (mingguan = FORECAST_HORIZON).
+# Variasi antar-SKU tetap dari sinyal NYATA FreshRetailNet (frekuensi stockout,
+# lihat STOCKOUT_FREQ_PERCENTILE_SERING) -- ini kontribusi kita dan justru
+# lebih berdasar daripada acuan sintetiknya.
+DOC_SPREAD_RATIO_LOW = 0.27   # p5/median acuan  = 0.53 / 2.00
+DOC_SPREAD_RATIO_HIGH = 1.75  # p95/median acuan = 3.50 / 2.00
+DOC_CENTER_DAYS = 7.0         # satu siklus order persona (toko kelontong, mingguan)
+
+# SKU yang historisnya sering stockout memegang cover lebih tipis dari median.
+DAYS_OF_COVER_RANGE_SERING_STOCKOUT = (DOC_CENTER_DAYS * DOC_SPREAD_RATIO_LOW, DOC_CENTER_DAYS)
+DAYS_OF_COVER_RANGE_JARANG_STOCKOUT = (DOC_CENTER_DAYS, DOC_CENTER_DAYS * DOC_SPREAD_RATIO_HIGH)
 
 # Batas "sering stockout" ditentukan RELATIF terhadap distribusi data yang
 # sedang diproses (persentil), bukan angka absolut. Versi sebelumnya memakai

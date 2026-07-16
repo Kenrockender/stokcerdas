@@ -58,8 +58,26 @@ Threshold absolut tebakan menggolongkan **99% SKU** sebagai "sering stockout" (d
 
 ⚠️ **Implikasi penting:** kriteria awal PRD "MASE < 1" **sudah dicapai baseline ma7 (0,949) tanpa AI**. Bar sesungguhnya sudah dikalibrasi ulang di PRD §9 → target: **WAPE ≤ 0,569 dan MASE ≤ 0,854** (≥10% lebih baik dari ma7).
 
-### TODO kalibrasi yang tersisa
-- `DAYS_OF_COVER_RANGE_*` belum dicocokkan presisi ke distribusi Kaggle "Retail Store Inventory Forecasting Dataset" (butuh Kaggle API). Angka sekarang menghasilkan distribusi yang wajar, tapi belum ter-anchor ke referensi eksternal.
+## 📊 Dataset acuan kedua (PRD §8.1) — hasil & keputusannya
+
+Dataset: [Retail Store Inventory Forecasting Dataset](https://www.kaggle.com/datasets/anirudhchauhan/retail-store-inventory-forecasting-dataset) (Kaggle), dipakai PRD §8.1 sebagai acuan range stok realistis untuk sintesis `stok_saat_ini`. Diukur ulang lewat `calibrate_days_of_cover.py` (reproducible):
+
+```
+per observasi harian : min 0.34 | p5 0.53 | median 2.00 | p95 3.50 | max 3.95
+per SKU (rata-rata)  : median 2.02 | std 0.051
+```
+
+**Temuan: dataset acuan ini tidak layak jadi anchor absolut.** Tiga alasan, semuanya terukur:
+
+1. **Sintetik dengan aturan tetap** — std antar-SKU cuma **0,051**, dan *setiap* kategori mendarat di ~2,00 persis. Keseragaman itu mustahil di ritel nyata; `Inventory Level` jelas digenerate ~2× penjualan harian. Sebaran flat-nya artefak generator, bukan perilaku ritel. (`calibrate_days_of_cover.py` mendeteksi ini otomatis dan memperingatkan.)
+2. **Mode ritel berbeda** — cover ~2 hari = peritel yang restock **harian**; persona produk ini toko kelontong yang order **mingguan** (karena itu horizon forecast 7 hari).
+3. **Kategori tak sebanding** — Electronics/Furniture/Toys/Clothing, siklus pengadaannya jauh dari warung.
+
+**Bukti bahwa memaksakannya merusak produk:** saat konstanta di-anchor absolut ke 0,5–3,5 hari, cover selalu < horizon 7 hari → **100% rekomendasi jadi "tambah order", 0 "kurangi order"**, dan cabang *risiko kadaluarsa* (nilai jual utama produk) tidak pernah tereksekusi.
+
+**Keputusan:** acuan dipakai untuk **rasio sebaran relatif** saja (p5/median = 0,27; p95/median = 1,75 — ini masih informatif soal seberapa lebar cover antar-observasi), sedangkan **titik tengah di-anchor ke siklus order persona** (`DOC_CENTER_DAYS = 7`). Variasi antar-SKU tetap dari sinyal **nyata** FreshRetailNet (frekuensi stockout historis) — bagian ini justru lebih berdasar daripada acuan sintetiknya.
+
+Hasil setelah keputusan itu (184 SKU data nyata): days-of-cover median 7,8 (rentang 0,7–20,9); campuran rekomendasi **43% aman / 38% kurangi / 19% tambah**, cabang risiko kadaluarsa aktif kembali.
 
 ## Alur kerja
 
