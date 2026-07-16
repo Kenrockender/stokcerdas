@@ -36,9 +36,9 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 ---## Fase 1 — Fondasi (16–22 Juli) → M1
 
 ### Track Model (ML)
-- [ ] **ML1** — Download FreshRetailNet-50K via HuggingFace `datasets`; EDA awal: distribusi penjualan, proporsi periode stockout, kategori SKU, missing values. Output: notebook `model/training/01_eda.ipynb`
-- [ ] **ML2** — Tentukan subset kerja (jangan 50K series penuh — pilih mis. 1–2 kota / beberapa ratus store-SKU representatif) + agregasi hourly → harian. Output: script preprocessing tahap 1
-- [ ] **ML3** — Implement baseline naive (moving average + same-day-last-week) dan **harness evaluasi MASE/WAPE (+ MAE/RMSE pelengkap)** dengan time-based split. Output: `model/training/02_baseline.ipynb` + angka baseline tercatat
+- [x] **ML1** — Download FreshRetailNet-50K (train+eval parquet di `model/data_work/`, tidak perlu login HF); EDA awal sudah dilakukan lewat script: skema, distribusi penjualan, pola stockout per jam, verifikasi encoding. Temuan lengkap di `model/training/README.md`. **Notebook `01_eda.ipynb` belum ada** — EDA masih berupa script ad-hoc
+- [x] **ML2** — Subset kerja: `--max-stores 20 --max-sku 40` → 184 SKU × 90 hari (data sumber sudah harian, agregasi hourly tidak diperlukan — lihat koreksi PRD §8.1)
+- [x] **ML3** — Baseline + harness MASE/WAPE jalan di data asli. **Angka tercatat: ma7 MASE 0,949 / WAPE 0,632; snaive7 MASE 1,196 / WAPE 0,782.** Kriteria sukses PRD §9 sudah dikalibrasi ulang (bar lama 'MASE<1' ternyata sudah dicapai baseline tanpa AI)
 - [ ] **ML4** — Putuskan lingkungan fine-tuning: GPU credit panitia (tanya di TM) atau Plan B Colab/Kaggle; smoke test load Chronos-T5-mini + jalankan 1 langkah training di lingkungan terpilih
 
 ### Track Aplikasi (BE + FE)
@@ -55,8 +55,8 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 ## Fase 2 — E2E dengan Baseline + Mulai Fine-tuning (23–29 Juli) → M2
 
 ### Track Model (ML)
-- [x] **ML5** — Penanganan censored demand (PRD §8.3 poin 2): masking/imputasi periode stockout; dokumentasikan keputusan + limitasi (bahan proposal) — `preprocessing.py`, teruji di data sintetik; **belum dijalankan di dataset asli** (butuh ML1 download selesai)
-- [x] **ML6** — Sintesis `stok_saat_ini` (dari pola stockout historis) dan `sisa_umur_simpan_hari` (dari skor perishability berbasis data, bukan nama kategori — dataset tidak punya nama kategori, lihat `model/training/README.md`). Konstanta days-of-cover **belum dikalibrasi ke Kaggle inventory dataset** (butuh Kaggle API, TODO tim)
+- [x] **ML5** — Penanganan censored demand: `preprocessing.py`, **sudah dijalankan di dataset asli**; 2 bug ditemukan & diperbaiki (jendela jam 24h→6-22 yang menyebabkan koreksi 16×; skala penjualan ternormalisasi). Regression test terkunci
+- [x] **ML6** — Sintesis `stok_saat_ini` + `sisa_umur_simpan_hari`; threshold stockout dikalibrasi ke distribusi asli (median split — tebakan absolut 0,15 ternyata menggolongkan 99% SKU "sering stockout"). Konstanta days-of-cover **belum di-anchor ke Kaggle inventory dataset** (butuh Kaggle API, TODO tim)
 - [ ] **ML7** — Mulai fine-tuning Chronos di subset kerja; simpan konfigurasi & log tiap run (bahan "proses iteratif" di proposal)
 - [ ] **ML8** — Generate **dataset demo** (CSV kecil sesuai kontrak §7.4) → commit ke `data/demo/`
 

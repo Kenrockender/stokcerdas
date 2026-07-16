@@ -9,8 +9,8 @@ Fine-tuning dijalankan **di luar** runtime Docker (PRD §9, tech-stack §4). Che
 | `metrics.py` | MASE / WAPE / MAE / RMSE (PRD §12) | siap dipakai |
 | `baseline_eval.py` | Evaluasi baseline naive (ma7, snaive7) dengan time-based split — angka pembanding wajib untuk model fine-tuned | siap dipakai |
 | `download_freshretailnet.py` | Download subset FreshRetailNet-50K (butuh `pip install datasets pyarrow`) | siap dipakai |
-| `preprocessing.py` | Censored demand correction (ML5) + sintesis stok/shelf-life (ML6) + ekspor ke kontrak CSV backend | siap dipakai — **teruji di data sintetik, belum pernah dijalankan di data asli** (lihat catatan di bawah) |
-| `tests/test_preprocessing.py` | 9 test (encoding detection, koreksi censoring, tiering shelf-life, integrasi dengan `validation.py` backend) | lolos semua |
+| `preprocessing.py` | Censored demand correction (ML5) + sintesis stok/shelf-life (ML6) + ekspor ke kontrak CSV backend | ✅ **sudah dijalankan di data asli** (16 Juli 2026) — dua bug ditemukan & diperbaiki, lihat di bawah |
+| `tests/test_preprocessing.py` | 11 test (verifikasi encoding, koreksi censoring + regression test jendela jam, tiering shelf-life, penskalaan, integrasi `validation.py` backend) | lolos semua |
 | `01_eda.ipynb` | EDA dataset (PLAN ML1) | belum |
 | Script fine-tuning Chronos (PLAN ML7) | | belum |
 
@@ -27,9 +27,39 @@ discount, holiday_flag, activity_flag, precpt, avg_temperature, avg_humidity, av
 ```
 
 Tidak ada nama produk/kategori tekstual — hanya ID numerik. `preprocessing.py` mengatasi ini dengan:
-- **Encoding stockout dideteksi otomatis** (`infer_stock_status_encoding`) — asumsi arah bit tidak di-hardcode, dihitung dari mayoritas nilai di data (`ada`/toko mayoritas waktu berstok).
+- **Encoding stockout dibuktikan, bukan ditebak** (`verify_stock_status_encoding`) — dicocokkan ke `stock_hour6_22_cnt` yang definisinya eksplisit di card. Pipeline raise bila tidak cocok.
 - **Shelf-life disintesis dari skor perishability** (volatilitas penjualan + frekuensi stockout per kategori), bukan dari nama kategori (memang tidak tersedia).
-- Semua asumsi/threshold numerik ada di kepala file `preprocessing.py` dengan komentar alasannya — **kalibrasi ulang setelah tim melihat distribusi data asli** (terutama `DAYS_OF_COVER_RANGE_*`, yang belum dicocokkan presisi ke dataset Kaggle inventory karena butuh Kaggle API).
+- Semua asumsi/threshold numerik ada di kepala file `preprocessing.py` dengan komentar alasannya.
+
+## 🔬 Temuan dari menjalankan data asli (16 Juli 2026)
+
+Dijalankan di `train.parquet` (4,5 juta baris, 898 toko × 865 SKU × 90 hari). Empat temuan yang **tidak mungkin didapat dari data sintetik** — bahan kuat untuk bagian "proses iteratif reflektif" di proposal:
+
+**1. Encoding stockout: terbukti `1 = STOCKOUT`, `0 = tersedia`**
+Dicocokkan ke `stock_hour6_22_cnt` (card: "number of out-of-stock hours between 6:00 and 22:00"): bit 1 cocok **100,0%**, bit 0 hanya 2,84%. Cek silang: rata-rata `hours_sale` saat bit=1 adalah 0,005 vs 0,055 saat bit=0 (11× lebih rendah) ✓. Heuristik lama ("nilai mayoritas = tersedia") kebetulan benar di sini, tapi rapuh — sudah diganti verifikasi ketat.
+
+**2. 🐛 BUG (fixed): jam stockout harus dihitung di jendela 06–22, bukan 24 jam**
+Bit di luar jam buka mayoritas = 1 (toko tutup/belum restock; jam 00–05 & 22–23 punya rate stockout ~0,4). Menghitung 24 jam → rata-rata 5,88 jam stockout (vs 3,10 yang benar) → **9,7% baris** dapat `open_hours ≤ 0` lalu ter-clip ke 1 → **faktor koreksi 16×**. Setelah diperbaiki, faktor koreksi maks turun ke 3,2×. Dikunci oleh `test_jam_tutup_malam_tidak_memicu_koreksi`.
+
+**3. 🐛 BUG (fixed): `sale_amount` ternormalisasi global, bukan hitungan unit**
+Card: *"after global normalization (multiplied by a specific coefficient)"*. Median harian per SKU cuma **0,66**; nilainya bukan kelipatan 0,1 (0,07/0,14/0,17). `.round()` langsung → semua kolaps ke 0/1. Diperbaiki: `SALE_AMOUNT_SCALE = 20` (koefisien sumber global ⇒ skala ulang global tidak mengubah struktur relatif), dan pembulatan hanya sekali di ujung pipeline.
+
+**4. ⚙️ Kalibrasi: threshold "sering stockout" 0,15 → median split**
+Threshold absolut tebakan menggolongkan **99% SKU** sebagai "sering stockout" (distribusi asli 0,13–0,71, median 0,38 — fresh grocery memang rutin sold-out sore hari). Diganti percentile-based (`STOCKOUT_FREQ_PERCENTILE_SERING = 0.5`) → days-of-cover jadi sehat: median 3,7 hari, rentang 0,2–15,9.
+
+**Hasil akhir di 184 SKU nyata:** 14.846 baris lolos, 0 di-skip validasi backend, respons API 0,47 detik, campuran rekomendasi 82 tambah / 82 aman / 20 kurangi.
+
+### Angka baseline nyata (masuk proposal)
+
+| Baseline | MASE | WAPE | MAE | RMSE |
+|---|---|---|---|---|
+| **ma7** | **0,949** | **0,632** | 15,59 | 19,21 |
+| snaive7 | 1,196 | 0,782 | 18,31 | 23,60 |
+
+⚠️ **Implikasi penting:** kriteria awal PRD "MASE < 1" **sudah dicapai baseline ma7 (0,949) tanpa AI**. Bar sesungguhnya sudah dikalibrasi ulang di PRD §9 → target: **WAPE ≤ 0,569 dan MASE ≤ 0,854** (≥10% lebih baik dari ma7).
+
+### TODO kalibrasi yang tersisa
+- `DAYS_OF_COVER_RANGE_*` belum dicocokkan presisi ke distribusi Kaggle "Retail Store Inventory Forecasting Dataset" (butuh Kaggle API). Angka sekarang menghasilkan distribusi yang wajar, tapi belum ter-anchor ke referensi eksternal.
 
 ## Alur kerja
 
@@ -40,14 +70,16 @@ pip install -r ../../backend/requirements-dev.txt datasets pyarrow
 python preprocessing.py --self-test
 python -m pytest tests -q
 
-# 1. Ambil subset dataset asli
-python download_freshretailnet.py --max-stores 20
+# 1. Ambil dataset asli (train.parquet + eval.parquet -> ../data_work/)
+#    Tidak perlu login HF. Via CLI:
+#    huggingface-cli download Dingdong-Inc/FreshRetailNet-50K --repo-type dataset --local-dir ../data_work
+#    (atau download_freshretailnet.py untuk subset via streaming)
 
-# 2. (ML5-ML6) jalankan preprocessing sungguhan
-python preprocessing.py ../data_work/freshretailnet_subset_20toko.parquet --out ../../data/preprocessed_full.csv
+# 2. (ML5-ML6) jalankan preprocessing sungguhan — subset per PLAN ML2
+python preprocessing.py ../data_work/train.parquet --max-stores 20 --max-sku 40 --out ../../data/preprocessed_real.csv
 
 # 3. Ukur baseline (angka ini masuk proposal)
-python baseline_eval.py ../../data/preprocessed_full.csv
+python baseline_eval.py ../../data/preprocessed_real.csv
 
 # 4. (ML7) fine-tune Chronos, evaluasi dengan metrik yang sama,
 #    simpan checkpoint ke ../checkpoints/

@@ -17,3 +17,8 @@ model/checkpoints/*
 # --- materi kompetisi (tidak perlu masuk repo publik) ---
 \[AIC\]*.pdf
 AIC Rulebook.md
+
+# --- dataset mentah & hasil preprocessing (besar; reproduce via model/training) ---
+model/data_work/
+data/preprocessed_*.csv
+.pytest_cache/
