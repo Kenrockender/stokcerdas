@@ -60,7 +60,7 @@ Endpoint tunggal utama: `POST /api/recommendations`. Tidak ada job queue (Celery
 
 **Alur fine-tuning (dilakukan offline, di luar runtime container demo):**
 1. Load model pretrained.
-2. Fine-tune di [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) (real, perishable-focused, HuggingFace `datasets`) + atribut stok/shelf-life hasil sintesis (lihat PRD §8) dengan time-based train/val split.
+2. Fine-tune di [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) (real, perishable-focused, sudah berlevel harian — lihat koreksi skema di PRD §8.1 — via HuggingFace `datasets`) + atribut stok/shelf-life hasil sintesis oleh [`model/training/preprocessing.py`](model/training/preprocessing.py) (lihat PRD §8) dengan time-based train/val split.
 3. Evaluasi MAE/RMSE vs baseline.
 4. Simpan checkpoint → checkpoint inilah yang di-mount/copy ke image backend, dimuat statis saat `docker compose up`.
 
