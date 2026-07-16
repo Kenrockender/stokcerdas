@@ -1,0 +1,19 @@
+# --- dependensi & build ---
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.venv/
+next-env.d.ts
+
+# --- checkpoint model (besar, tidak di-commit; cara reproduce ada di model/training) ---
+model/checkpoints/*
+!model/checkpoints/.gitkeep
+
+# --- lingkungan lokal ---
+.env
+.env.*
+
+# --- materi kompetisi (tidak perlu masuk repo publik) ---
+\[AIC\]*.pdf
+AIC Rulebook.md
