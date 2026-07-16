@@ -1,7 +1,210 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Token warna. Desain aslinya memakai hex hardcoded di inline style; semuanya
+   dipindah ke variable supaya tema bisa ditukar tanpa menyentuh JSX.
+
+   Aturan tema:
+     - tanpa atribut          -> ikut preferensi sistem
+     - data-theme="dark"      -> paksa gelap
+     - data-theme="light"     -> paksa terang
+   (light-dark() CSS sengaja TIDAK dipakai supaya browser lama juri tetap aman)
+--------------------------------------------------------------------------- */
+
 :root {
   color-scheme: light;
+
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+
+  --border: #e6e9ed;
+  --border-2: #e2e8f0;
+  --border-3: #eef1f4;
+  --border-dash: #cbd5e1;
+  --border-soft: #d7dde3;
+
+  --text: #0f172a;
+  --text-2: #334155;
+  --text-3: #52606f;
+  --text-4: #7c8794;
+  --text-5: #94a3b8;
+  --text-6: #64748b;
+
+  --brand: #0f766e;
+  --brand-hover: #115e59;
+  --brand-bg: #f0fdfa;
+  --brand-border: #ccfbf1;
+  --brand-border-2: #99f6e4;
+  --brand-accent: #5eead4;
+  --brand-on: #ffffff;
+
+  --stat-hero-bg: #0f172a;
+  --stat-hero-fg: #ffffff;
+  --footer-bg: #0f172a;
+  --vignette-chip-bg: #0b3b38;
+  --vignette-chip-fg: #5eead4;
+  --dot-grid: #dde3e9;
+  --skeleton: #e2e8f0;
+  --skeleton-2: #eef2f7;
+
+  --b-blue-bg: #eff6ff;
+  --b-blue-fg: #1d4ed8;
+  --b-blue-bd: #bfdbfe;
+  --b-amber-bg: #fffbeb;
+  --b-amber-fg: #b45309;
+  --b-amber-bd: #fde68a;
+  --b-green-bg: #f0fdf4;
+  --b-green-fg: #15803d;
+  --b-green-bd: #bbf7d0;
+  --b-gray-bg: #f1f5f9;
+  --b-gray-fg: #475569;
+  --b-gray-bd: #e2e8f0;
+
+  --err-bg: #fef2f2;
+  --err-bd: #fecaca;
+  --err-icon: #dc2626;
+  --err-title: #991b1b;
+  --err-text: #b91c1c;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.06);
+  --shadow-float: 0 12px 32px rgba(15, 23, 42, 0.1);
+  --shadow-brand: 0 1px 2px rgba(15, 118, 110, 0.3);
+  --topbar-bg: rgba(255, 255, 255, 0.92);
+}
+
+/* Tema gelap — dipakai saat sistem gelap DAN pengguna belum memilih manual */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #0b0f14;
+    --surface: #141a21;
+    --surface-2: #10161d;
+    --surface-3: #1b232d;
+
+    --border: #26313d;
+    --border-2: #2b3745;
+    --border-3: #1f2833;
+    --border-dash: #3a4757;
+    --border-soft: #35424f;
+
+    --text: #e6edf3;
+    --text-2: #cbd5e1;
+    --text-3: #a9b8c6;
+    --text-4: #8b9bab;
+    --text-5: #71818f;
+    --text-6: #8b9bab;
+
+    --brand: #14b8a6;
+    --brand-hover: #2dd4bf;
+    --brand-bg: #0c2b28;
+    --brand-border: #16453f;
+    --brand-border-2: #1c5d55;
+    --brand-accent: #5eead4;
+    --brand-on: #04120f;
+
+    --stat-hero-bg: #1e2936;
+    --stat-hero-fg: #ffffff;
+    --footer-bg: #080c11;
+    --vignette-chip-bg: #0b3b38;
+    --vignette-chip-fg: #5eead4;
+    --dot-grid: #223040;
+    --skeleton: #26313d;
+    --skeleton-2: #1c2530;
+
+    --b-blue-bg: #10243f;
+    --b-blue-fg: #7db3ff;
+    --b-blue-bd: #1e3a5f;
+    --b-amber-bg: #2e2210;
+    --b-amber-fg: #fbbf24;
+    --b-amber-bd: #4d3a17;
+    --b-green-bg: #0d2a1a;
+    --b-green-fg: #4ade80;
+    --b-green-bd: #17492e;
+    --b-gray-bg: #1b232d;
+    --b-gray-fg: #a9b8c6;
+    --b-gray-bd: #2b3745;
+
+    --err-bg: #2c1315;
+    --err-bd: #5b2326;
+    --err-icon: #f87171;
+    --err-title: #fca5a5;
+    --err-text: #f0a3a3;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+    --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --shadow-brand: 0 1px 2px rgba(20, 184, 166, 0.25);
+    --topbar-bg: rgba(11, 15, 20, 0.88);
+  }
+}
+
+/* Tema gelap — dipilih manual lewat tombol (menang atas preferensi sistem) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b0f14;
+  --surface: #141a21;
+  --surface-2: #10161d;
+  --surface-3: #1b232d;
+
+  --border: #26313d;
+  --border-2: #2b3745;
+  --border-3: #1f2833;
+  --border-dash: #3a4757;
+  --border-soft: #35424f;
+
+  --text: #e6edf3;
+  --text-2: #cbd5e1;
+  --text-3: #a9b8c6;
+  --text-4: #8b9bab;
+  --text-5: #71818f;
+  --text-6: #8b9bab;
+
+  --brand: #14b8a6;
+  --brand-hover: #2dd4bf;
+  --brand-bg: #0c2b28;
+  --brand-border: #16453f;
+  --brand-border-2: #1c5d55;
+  --brand-accent: #5eead4;
+  --brand-on: #04120f;
+
+  --stat-hero-bg: #1e2936;
+  --stat-hero-fg: #ffffff;
+  --footer-bg: #080c11;
+  --vignette-chip-bg: #0b3b38;
+  --vignette-chip-fg: #5eead4;
+  --dot-grid: #223040;
+  --skeleton: #26313d;
+  --skeleton-2: #1c2530;
+
+  --b-blue-bg: #10243f;
+  --b-blue-fg: #7db3ff;
+  --b-blue-bd: #1e3a5f;
+  --b-amber-bg: #2e2210;
+  --b-amber-fg: #fbbf24;
+  --b-amber-bd: #4d3a17;
+  --b-green-bg: #0d2a1a;
+  --b-green-fg: #4ade80;
+  --b-green-bd: #17492e;
+  --b-gray-bg: #1b232d;
+  --b-gray-fg: #a9b8c6;
+  --b-gray-bd: #2b3745;
+
+  --err-bg: #2c1315;
+  --err-bd: #5b2326;
+  --err-icon: #f87171;
+  --err-title: #fca5a5;
+  --err-text: #f0a3a3;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-brand: 0 1px 2px rgba(20, 184, 166, 0.25);
+  --topbar-bg: rgba(11, 15, 20, 0.88);
 }
 
 * {
@@ -15,18 +218,18 @@ body {
 }
 
 body {
-  background: #f6f7f8;
-  color: #0f172a;
+  background: var(--bg);
+  color: var(--text);
   font-family: "Instrument Sans", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 a {
-  color: #0f766e;
+  color: var(--brand);
   text-decoration: none;
 }
 a:hover {
-  color: #115e59;
+  color: var(--brand-hover);
   text-decoration: underline;
 }
 
@@ -61,25 +264,25 @@ a:hover {
 button:focus-visible,
 a:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid #0f766e;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 label:focus-within {
-  outline: 2px solid #0f766e;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 
 .sc-primary:hover {
-  background: #115e59 !important;
+  background: var(--brand-hover) !important;
 }
 .sc-outline:hover {
-  background: #f8fafc !important;
+  background: var(--surface-2) !important;
 }
 .sc-demo:hover {
-  background: #f0fdfa !important;
+  background: var(--brand-bg) !important;
 }
 .sc-soft:hover {
-  background: #e2e8f0 !important;
+  background: var(--border-2) !important;
 }
 .sc-linkbtn:hover {
   text-decoration: underline;

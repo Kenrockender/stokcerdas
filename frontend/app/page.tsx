@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 // Diporting dari artifact desain (StokCerdas v3), mock diganti fetch nyata
 // ke backend FastAPI. Kontrak data identik dengan app/schemas.py.
+// Warna memakai CSS variable (globals.css) supaya tema terang/gelap bisa
+// ditukar tanpa menyentuh JSX.
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -31,7 +33,13 @@ interface ApiResponse {
   rekomendasi: Rekomendasi[];
 }
 
+interface DemoDataset {
+  file: string;
+  label: string;
+}
+
 type Phase = "idle" | "loading" | "results" | "error";
+type Tema = "light" | "dark";
 
 const REQUIRED = [
   "sku_id",
@@ -46,31 +54,29 @@ const BADGE: Record<
   { bg: string; fg: string; bd: string; text: (r: Rekomendasi) => string }
 > = {
   tambah_order: {
-    bg: "#eff6ff",
-    fg: "#1d4ed8",
-    bd: "#bfdbfe",
+    bg: "var(--b-blue-bg)",
+    fg: "var(--b-blue-fg)",
+    bd: "var(--b-blue-bd)",
     text: (r) => `Tambah order · ${r.jumlah_unit} unit`,
   },
   kurangi_order: {
-    bg: "#fffbeb",
-    fg: "#b45309",
-    bd: "#fde68a",
+    bg: "var(--b-amber-bg)",
+    fg: "var(--b-amber-fg)",
+    bd: "var(--b-amber-bd)",
     text: (r) => `Kurangi order · ${r.jumlah_unit} unit`,
   },
-  stok_aman: { bg: "#f0fdf4", fg: "#15803d", bd: "#bbf7d0", text: () => "Stok aman" },
+  stok_aman: {
+    bg: "var(--b-green-bg)",
+    fg: "var(--b-green-fg)",
+    bd: "var(--b-green-bd)",
+    text: () => "Stok aman",
+  },
   data_belum_cukup: {
-    bg: "#f1f5f9",
-    fg: "#475569",
-    bd: "#e2e8f0",
+    bg: "var(--b-gray-bg)",
+    fg: "var(--b-gray-fg)",
+    bd: "var(--b-gray-bd)",
     text: () => "Data belum cukup",
   },
-};
-
-const TILE: Record<Aksi, { bg: string; bd: string; fg: string }> = {
-  tambah_order: { bg: "#eff6ff", bd: "#dbeafe", fg: "#1d4ed8" },
-  kurangi_order: { bg: "#fffbeb", bd: "#fef3c7", fg: "#b45309" },
-  stok_aman: { bg: "#f0fdf4", bd: "#dcfce7", fg: "#15803d" },
-  data_belum_cukup: { bg: "#f1f5f9", bd: "#e2e8f0", fg: "#64748b" },
 };
 
 const FILTERS: { key: "semua" | Aksi; label: string }[] = [
@@ -90,11 +96,6 @@ const STAGES = [
 const MONO = "'IBM Plex Mono',monospace";
 const HEAD = "'Schibsted Grotesk',sans-serif";
 
-interface DemoDataset {
-  file: string;
-  label: string;
-}
-
 export default function Home() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [stage, setStage] = useState(0);
@@ -108,6 +109,7 @@ export default function Home() {
   const [data, setData] = useState<ApiResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [demoDatasets, setDemoDatasets] = useState<DemoDataset[]>([]);
+  const [tema, setTema] = useState<Tema | null>(null);
 
   const resultsRef = useRef<HTMLElement>(null);
   const uploadRef = useRef<HTMLElement>(null);
@@ -125,6 +127,32 @@ export default function Home() {
       .catch(() => setDemoDatasets([]));
     return () => clearTimers();
   }, []);
+
+  // Tema aktual baru diketahui di klien (localStorage / preferensi sistem),
+  // jadi ikon toggle dirender setelah mount agar tidak bentrok dengan SSR.
+  useEffect(() => {
+    const tersimpan = localStorage.getItem("tema");
+    if (tersimpan === "dark" || tersimpan === "light") {
+      setTema(tersimpan);
+    } else {
+      setTema(
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light",
+      );
+    }
+  }, []);
+
+  function gantiTema() {
+    const baru: Tema = tema === "dark" ? "light" : "dark";
+    setTema(baru);
+    document.documentElement.dataset.theme = baru;
+    try {
+      localStorage.setItem("tema", baru);
+    } catch {
+      /* mode privat: tema tetap jalan, hanya tidak tersimpan */
+    }
+  }
 
   function scrollTo(ref: React.RefObject<HTMLElement | null>) {
     setTimeout(() => {
@@ -275,15 +303,14 @@ export default function Home() {
   recs.forEach((r) => counts[r.aksi]++);
   const filtered = recs.filter((r) => filter === "semua" || r.aksi === filter);
 
-
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       {/* ============ TOP BAR ============ */}
       <header
         style={{
-          background: "rgba(255,255,255,0.92)",
+          background: "var(--topbar-bg)",
           backdropFilter: "blur(8px)",
-          borderBottom: "1px solid #e6e9ed",
+          borderBottom: "1px solid var(--border)",
           position: "sticky",
           top: 0,
           zIndex: 20,
@@ -307,14 +334,14 @@ export default function Home() {
                   width: 28,
                   height: 28,
                   borderRadius: 8,
-                  background: "#0f766e",
+                  background: "var(--brand)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   transform: "translateY(5px)",
                 }}
               >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand-on)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
                   <polyline points="16 7 22 7 22 13" />
                 </svg>
@@ -323,28 +350,61 @@ export default function Home() {
                 StokCerdas
               </span>
             </div>
-            <span style={{ fontFamily: MONO, fontSize: 10.5, color: "#94a3b8" }}>v0.2-beta</span>
+            <span style={{ fontFamily: MONO, fontSize: 10.5, color: "var(--text-5)" }}>v0.2-beta</span>
           </div>
-          <span
-            style={{
-              fontSize: 12,
-              fontWeight: 600,
-              color: "#0f766e",
-              background: "#f0fdfa",
-              border: "1px solid #ccfbf1",
-              borderRadius: 999,
-              padding: "5px 13px",
-              whiteSpace: "nowrap",
-            }}
-          >
-            AI Forecasting untuk UMKM
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 600,
+                color: "var(--brand)",
+                background: "var(--brand-bg)",
+                border: "1px solid var(--brand-border)",
+                borderRadius: 999,
+                padding: "5px 13px",
+                whiteSpace: "nowrap",
+              }}
+            >
+              AI Forecasting untuk UMKM
+            </span>
+            <button
+              onClick={gantiTema}
+              className="sc-outline"
+              aria-label={tema === "dark" ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
+              title={tema === "dark" ? "Tema terang" : "Tema gelap"}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 34,
+                height: 34,
+                borderRadius: 9,
+                background: "var(--surface)",
+                border: "1px solid var(--border-soft)",
+                color: "var(--text-3)",
+                cursor: "pointer",
+                transition: "background 150ms ease",
+                flexShrink: 0,
+              }}
+            >
+              {tema === "dark" ? (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              ) : (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
       <main style={{ flex: 1, width: "100%" }}>
         {/* ============ HERO ============ */}
-        <section style={{ background: "#fff", borderBottom: "1px solid #e6e9ed" }}>
+        <section style={{ background: "var(--surface)", borderBottom: "1px solid var(--border)" }}>
           <div
             style={{
               maxWidth: 1080,
@@ -357,7 +417,7 @@ export default function Home() {
             }}
           >
             <div style={{ flex: "1 1 460px", display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
-              <span style={{ fontFamily: MONO, fontSize: 12, fontWeight: 500, color: "#0f766e", letterSpacing: "0.06em" }}>
+              <span style={{ fontFamily: MONO, fontSize: 12, fontWeight: 500, color: "var(--brand)", letterSpacing: "0.06em" }}>
                 FORECAST PERMINTAAN · HORIZON 7 HARI
               </span>
               <h1 style={{ margin: 0, fontFamily: HEAD, fontSize: "clamp(38px,5.5vw,60px)", fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.02 }}>
@@ -365,14 +425,14 @@ export default function Home() {
                 <br />
                 untung maksimal.
               </h1>
-              <p style={{ margin: 0, fontSize: 17, lineHeight: 1.65, color: "#52606f", maxWidth: 480 }}>
+              <p style={{ margin: 0, fontSize: 17, lineHeight: 1.65, color: "var(--text-3)", maxWidth: 480 }}>
                 Unggah riwayat penjualan toko Anda — AI meramal permintaan 7 hari ke depan dan menyusun rekomendasi order per produk. Jelas alasannya, tanpa istilah rumit.
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 4 }}>
                 <button
                   onClick={() => scrollTo(uploadRef)}
                   className="sc-primary"
-                  style={{ fontFamily: "inherit", fontSize: 15, fontWeight: 600, color: "#fff", background: "#0f766e", border: "none", borderRadius: 10, padding: "13px 24px", cursor: "pointer", transition: "background 150ms ease", minHeight: 44, boxShadow: "0 1px 2px rgba(15,118,110,0.3)" }}
+                  style={{ fontFamily: "inherit", fontSize: 15, fontWeight: 600, color: "var(--brand-on)", background: "var(--brand)", border: "none", borderRadius: 10, padding: "13px 24px", cursor: "pointer", transition: "background 150ms ease", minHeight: 44, boxShadow: "var(--shadow-brand)" }}
                 >
                   Mulai analisis — gratis
                 </button>
@@ -380,20 +440,20 @@ export default function Home() {
                   <button
                     onClick={() => runForecast(demoDatasets[0].file)}
                     className="sc-outline"
-                    style={{ fontFamily: "inherit", fontSize: 15, fontWeight: 600, color: "#334155", background: "#fff", border: "1px solid #d7dde3", borderRadius: 10, padding: "13px 20px", cursor: "pointer", transition: "background 150ms ease", minHeight: 44 }}
+                    style={{ fontFamily: "inherit", fontSize: 15, fontWeight: 600, color: "var(--text-2)", background: "var(--surface)", border: "1px solid var(--border-soft)", borderRadius: 10, padding: "13px 20px", cursor: "pointer", transition: "background 150ms ease", minHeight: 44 }}
                   >
                     Coba dataset demo
                   </button>
                 )}
               </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px 24px", marginTop: 12, borderTop: "1px solid #eef1f4", paddingTop: 16 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px 24px", marginTop: 12, borderTop: "1px solid var(--border-3)", paddingTop: 16 }}>
                 {[
                   { icon: <><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" /></>, label: "Forecast AI per produk" },
                   { icon: <><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></>, label: "Hitung risiko kadaluarsa" },
                   { icon: <><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></>, label: "Tanpa install — cukup CSV" },
                 ].map((t) => (
-                  <div key={t.label} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13.5, fontWeight: 500, color: "#52606f" }}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0f766e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <div key={t.label} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13.5, fontWeight: 500, color: "var(--text-3)" }}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       {t.icon}
                     </svg>
                     {t.label}
@@ -403,31 +463,31 @@ export default function Home() {
             </div>
 
             {/* Vignette contoh hasil */}
-            <div style={{ flex: "0 1 400px", minWidth: 300, position: "relative", padding: "28px 12px", backgroundImage: "radial-gradient(#dde3e9 1px,transparent 1px)", backgroundSize: "22px 22px" }}>
-              <div style={{ position: "absolute", top: 6, right: 4, background: "#0b3b38", color: "#5eead4", fontFamily: MONO, fontSize: 10.5, padding: "5px 10px", borderRadius: 6, zIndex: 3, boxShadow: "0 4px 12px rgba(11,59,56,0.25)" }}>
+            <div style={{ flex: "0 1 400px", minWidth: 300, position: "relative", padding: "28px 12px", backgroundImage: "radial-gradient(var(--dot-grid) 1px,transparent 1px)", backgroundSize: "22px 22px" }}>
+              <div style={{ position: "absolute", top: 6, right: 4, background: "var(--vignette-chip-bg)", color: "var(--vignette-chip-fg)", fontFamily: MONO, fontSize: 10.5, padding: "5px 10px", borderRadius: 6, zIndex: 3, boxShadow: "0 4px 12px rgba(11,59,56,0.25)" }}>
                 contoh hasil rekomendasi
               </div>
-              <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, padding: "16px 18px", boxShadow: "0 12px 32px rgba(15,23,42,0.1)", transform: "rotate(-1.2deg)", position: "relative", zIndex: 2, display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ background: "var(--surface)", border: "1px solid var(--border-2)", borderRadius: 14, padding: "16px 18px", boxShadow: "var(--shadow-float)", transform: "rotate(-1.2deg)", position: "relative", zIndex: 2, display: "flex", flexDirection: "column", gap: 10 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "flex-start" }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
                     <span style={{ fontFamily: HEAD, fontSize: 15, fontWeight: 700 }}>Susu UHT 1L</span>
-                    <span style={{ fontSize: 11, color: "#94a3b8", fontFamily: MONO }}>SKU002</span>
+                    <span style={{ fontSize: 11, color: "var(--text-5)", fontFamily: MONO }}>SKU002</span>
                   </div>
-                  <span style={{ fontSize: 12, fontWeight: 600, padding: "4px 10px", borderRadius: 999, whiteSpace: "nowrap", background: "#eff6ff", color: "#1d4ed8", border: "1px solid #bfdbfe" }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, padding: "4px 10px", borderRadius: 999, whiteSpace: "nowrap", background: "var(--b-blue-bg)", color: "var(--b-blue-fg)", border: "1px solid var(--b-blue-bd)" }}>
                     Tambah order · 84 unit
                   </span>
                 </div>
-                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: "#52606f" }}>
+                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: "var(--text-3)" }}>
                   Stok saat ini (40) di bawah proyeksi permintaan 7 hari (105 unit) plus stok pengaman.
                 </p>
               </div>
-              <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, padding: "16px 18px", boxShadow: "0 12px 32px rgba(15,23,42,0.12)", transform: "rotate(1.4deg) translateY(-6px)", marginLeft: 26, position: "relative", zIndex: 1, display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ background: "var(--surface)", border: "1px solid var(--border-2)", borderRadius: 14, padding: "16px 18px", boxShadow: "var(--shadow-float)", transform: "rotate(1.4deg) translateY(-6px)", marginLeft: 26, position: "relative", zIndex: 1, display: "flex", flexDirection: "column", gap: 10 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "flex-start" }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
                     <span style={{ fontFamily: HEAD, fontSize: 15, fontWeight: 700 }}>Roti Tawar Keluarga</span>
-                    <span style={{ fontSize: 11, color: "#94a3b8", fontFamily: MONO }}>SKU001</span>
+                    <span style={{ fontSize: 11, color: "var(--text-5)", fontFamily: MONO }}>SKU001</span>
                   </div>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 600, padding: "4px 10px", borderRadius: 999, whiteSpace: "nowrap", background: "#fffbeb", color: "#b45309", border: "1px solid #fde68a" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, fontWeight: 600, padding: "4px 10px", borderRadius: 999, whiteSpace: "nowrap", background: "var(--b-amber-bg)", color: "var(--b-amber-fg)", border: "1px solid var(--b-amber-bd)" }}>
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                       <line x1="12" y1="9" x2="12" y2="13" />
@@ -436,7 +496,7 @@ export default function Home() {
                     Kurangi order · 52 unit
                   </span>
                 </div>
-                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: "#52606f" }}>
+                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: "var(--text-3)" }}>
                   Sisa umur simpan 4 hari — kelebihan stok berisiko kadaluarsa sebelum terjual.
                 </p>
               </div>
@@ -453,10 +513,10 @@ export default function Home() {
               ["Langkah 2", "AI meramal permintaan", "Model forecasting memproyeksikan penjualan 7 hari ke depan untuk tiap produk."],
               ["Langkah 3", "Terima rekomendasi order", "Tambah, kurangi, atau tahan — lengkap dengan jumlah unit dan alasannya."],
             ].map(([step, title, desc]) => (
-              <div key={step} style={{ background: "#fff", border: "1px solid #e6e9ed", borderRadius: 12, padding: "18px 20px", display: "flex", flexDirection: "column", gap: 6 }}>
-                <span style={{ fontFamily: MONO, fontSize: 12, color: "#0f766e", fontWeight: 600 }}>{step}</span>
+              <div key={step} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: "18px 20px", display: "flex", flexDirection: "column", gap: 6 }}>
+                <span style={{ fontFamily: MONO, fontSize: 12, color: "var(--brand)", fontWeight: 600 }}>{step}</span>
                 <span style={{ fontSize: 15, fontWeight: 600 }}>{title}</span>
-                <span style={{ fontSize: 13, color: "#7c8794", lineHeight: 1.55 }}>{desc}</span>
+                <span style={{ fontSize: 13, color: "var(--text-4)", lineHeight: 1.55 }}>{desc}</span>
               </div>
             ))}
           </div>
@@ -466,7 +526,7 @@ export default function Home() {
         <section ref={uploadRef} style={{ maxWidth: 1080, margin: "0 auto", padding: "40px 24px 8px", width: "100%" }}>
           <SectionHeading num="02" title="Mulai analisis" />
 
-          <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, boxShadow: "0 1px 2px rgba(15,23,42,0.04),0 12px 32px rgba(15,23,42,0.06)", padding: 26, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 26 }}>
+          <div style={{ background: "var(--surface)", border: "1px solid var(--border-2)", borderRadius: 16, boxShadow: "var(--shadow-panel)", padding: 26, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 26 }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <label
                 onDragOver={(e) => { e.preventDefault(); if (!dragging) setDragging(true); }}
@@ -479,8 +539,8 @@ export default function Home() {
                   justifyContent: "center",
                   gap: 10,
                   padding: "34px 22px",
-                  border: `1.5px dashed ${dragging ? "#0f766e" : file ? (missing.length ? "#fca5a5" : "#5eead4") : "#cbd5e1"}`,
-                  background: dragging ? "#f0fdfa" : "#f8fafc",
+                  border: `1.5px dashed ${dragging ? "var(--brand)" : file ? (missing.length ? "var(--err-bd)" : "var(--brand-accent)") : "var(--border-dash)"}`,
+                  background: dragging ? "var(--brand-bg)" : "var(--surface-2)",
                   borderRadius: 14,
                   cursor: "pointer",
                   textAlign: "center",
@@ -498,35 +558,35 @@ export default function Home() {
                 />
                 {!file ? (
                   <>
-                    <div style={{ width: 46, height: 46, borderRadius: 12, background: "#0f766e", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 10px rgba(15,118,110,0.28)" }}>
-                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <div style={{ width: 46, height: 46, borderRadius: 12, background: "var(--brand)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 10px rgba(15,118,110,0.28)" }}>
+                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--brand-on)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                         <polyline points="17 8 12 3 7 8" />
                         <line x1="12" y1="3" x2="12" y2="15" />
                       </svg>
                     </div>
                     <div style={{ fontSize: 15.5, fontWeight: 600 }}>Letakkan file CSV Anda</div>
-                    <div style={{ fontSize: 13, color: "#7c8794" }}>
+                    <div style={{ fontSize: 13, color: "var(--text-4)" }}>
                       Tarik &amp; letakkan di sini, atau{" "}
-                      <span style={{ color: "#0f766e", fontWeight: 600, textDecoration: "underline" }}>pilih file</span>
+                      <span style={{ color: "var(--brand)", fontWeight: 600, textDecoration: "underline" }}>pilih file</span>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div style={{ width: 46, height: 46, borderRadius: 12, background: "#f0fdfa", border: "1px solid #99f6e4", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0f766e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <div style={{ width: 46, height: 46, borderRadius: 12, background: "var(--brand-bg)", border: "1px solid var(--brand-border-2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
                         <polyline points="14 2 14 8 20 8" />
                       </svg>
                     </div>
                     <div style={{ fontSize: 15, fontWeight: 600, wordBreak: "break-all" }}>{file.name}</div>
-                    <div style={{ fontSize: 12.5, color: "#7c8794", fontVariantNumeric: "tabular-nums" }}>
+                    <div style={{ fontSize: 12.5, color: "var(--text-4)", fontVariantNumeric: "tabular-nums" }}>
                       {(file.size / 1024).toFixed(1)} KB
                     </div>
                     <button
                       onClick={(e) => { e.preventDefault(); e.stopPropagation(); setFile(null); setCols(null); setMissing([]); setFileHint(null); }}
                       className="sc-soft"
-                      style={{ fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 600, color: "#64748b", background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 8, padding: "5px 12px", cursor: "pointer", transition: "background 150ms ease" }}
+                      style={{ fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 600, color: "var(--text-6)", background: "var(--surface-3)", border: "1px solid var(--border-2)", borderRadius: 8, padding: "5px 12px", cursor: "pointer", transition: "background 150ms ease" }}
                     >
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
                         <line x1="18" y1="6" x2="6" y2="18" />
@@ -540,11 +600,11 @@ export default function Home() {
 
               {file && cols && (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }} aria-live="polite">
-                  <span style={{ fontSize: 12, color: "#7c8794", marginRight: 2 }}>Cek kolom:</span>
+                  <span style={{ fontSize: 12, color: "var(--text-4)", marginRight: 2 }}>Cek kolom:</span>
                   {REQUIRED.map((r) => {
                     const ok = cols.includes(r);
                     return (
-                      <span key={r} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: MONO, fontSize: 11, padding: "3px 9px", borderRadius: 999, background: ok ? "#f0fdfa" : "#fef2f2", color: ok ? "#0f766e" : "#b91c1c", border: `1px solid ${ok ? "#99f6e4" : "#fecaca"}` }}>
+                      <span key={r} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontFamily: MONO, fontSize: 11, padding: "3px 9px", borderRadius: 999, background: ok ? "var(--brand-bg)" : "var(--err-bg)", color: ok ? "var(--brand)" : "var(--err-text)", border: `1px solid ${ok ? "var(--brand-border-2)" : "var(--err-bd)"}` }}>
                         {ok ? (
                           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                         ) : (
@@ -561,34 +621,34 @@ export default function Home() {
             <div style={{ display: "flex", flexDirection: "column", gap: 14, justifyContent: "center" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 <h3 style={{ margin: 0, fontFamily: HEAD, fontSize: 19, fontWeight: 700, letterSpacing: "-0.01em" }}>Unggah data penjualan</h3>
-                <p style={{ margin: 0, fontSize: 14, color: "#7c8794" }}>File CSV riwayat penjualan harian per produk.</p>
+                <p style={{ margin: 0, fontSize: 14, color: "var(--text-4)" }}>File CSV riwayat penjualan harian per produk.</p>
               </div>
-              <div style={{ background: "#f8fafc", border: "1px solid #eef1f4", borderRadius: 10, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
+              <div style={{ background: "var(--surface-2)", border: "1px solid var(--border-3)", borderRadius: 10, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 5, alignItems: "center" }}>
-                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em", marginRight: 3 }}>Wajib</span>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "var(--text-6)", textTransform: "uppercase", letterSpacing: "0.04em", marginRight: 3 }}>Wajib</span>
                   {["sku_id", "nama_produk", "tanggal", "qty_terjual", "stok_saat_ini"].map((c) => (
-                    <span key={c} style={{ fontFamily: MONO, fontSize: 11, color: "#334155", background: "#fff", border: "1px solid #e2e8f0", borderRadius: 6, padding: "2px 8px" }}>{c}</span>
+                    <span key={c} style={{ fontFamily: MONO, fontSize: 11, color: "var(--text-2)", background: "var(--surface)", border: "1px solid var(--border-2)", borderRadius: 6, padding: "2px 8px" }}>{c}</span>
                   ))}
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 5, alignItems: "center" }}>
-                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.04em", marginRight: 3 }}>Opsional</span>
-                  <span style={{ fontFamily: MONO, fontSize: 11, color: "#64748b", background: "#fff", border: "1px dashed #d7dde3", borderRadius: 6, padding: "2px 8px" }}>sisa_umur_simpan_hari</span>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "var(--text-5)", textTransform: "uppercase", letterSpacing: "0.04em", marginRight: 3 }}>Opsional</span>
+                  <span style={{ fontFamily: MONO, fontSize: 11, color: "var(--text-6)", background: "var(--surface)", border: "1px dashed var(--border-soft)", borderRadius: 6, padding: "2px 8px" }}>sisa_umur_simpan_hari</span>
                 </div>
-                <div style={{ fontSize: 12, color: "#94a3b8", borderTop: "1px solid #eef1f4", paddingTop: 8 }}>
+                <div style={{ fontSize: 12, color: "var(--text-5)", borderTop: "1px solid var(--border-3)", paddingTop: 8 }}>
                   Format tanggal YYYY-MM-DD · maks 200 SKU / 5 MB · riwayat min 14 hari ·{" "}
-                  <button onClick={downloadSample} className="sc-linkbtn" style={{ fontFamily: "inherit", fontSize: 12, fontWeight: 600, color: "#0f766e", background: "none", border: "none", padding: 0, cursor: "pointer", textDecoration: "underline" }}>
+                  <button onClick={downloadSample} className="sc-linkbtn" style={{ fontFamily: "inherit", fontSize: 12, fontWeight: 600, color: "var(--brand)", background: "none", border: "none", padding: 0, cursor: "pointer", textDecoration: "underline" }}>
                     unduh contoh CSV
                   </button>
                 </div>
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-                <button onClick={() => runForecast()} className="sc-primary" style={{ fontFamily: "inherit", fontSize: 15, fontWeight: 600, color: "#fff", background: "#0f766e", border: "none", borderRadius: 10, padding: "12px 22px", cursor: "pointer", transition: "background 150ms ease", minHeight: 44 }}>
+                <button onClick={() => runForecast()} className="sc-primary" style={{ fontFamily: "inherit", fontSize: 15, fontWeight: 600, color: "var(--brand-on)", background: "var(--brand)", border: "none", borderRadius: 10, padding: "12px 22px", cursor: "pointer", transition: "background 150ms ease", minHeight: 44 }}>
                   Buat Rekomendasi
                 </button>
               </div>
               {demoDatasets.length > 0 && (
-                <div style={{ borderTop: "1px solid #eef1f4", paddingTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
-                  <span style={{ fontSize: 12.5, color: "#7c8794" }}>
+                <div style={{ borderTop: "1px solid var(--border-3)", paddingTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+                  <span style={{ fontSize: 12.5, color: "var(--text-4)" }}>
                     Belum punya file? Coba dataset bawaan:
                   </span>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -597,7 +657,7 @@ export default function Home() {
                         key={d.file}
                         onClick={() => runForecast(d.file)}
                         className="sc-demo"
-                        style={{ fontFamily: "inherit", fontSize: 13.5, fontWeight: 600, color: "#0f766e", background: "#fff", border: "1px solid #99f6e4", borderRadius: 10, padding: "10px 16px", cursor: "pointer", transition: "background 150ms ease", minHeight: 40 }}
+                        style={{ fontFamily: "inherit", fontSize: 13.5, fontWeight: 600, color: "var(--brand)", background: "var(--surface)", border: "1px solid var(--brand-border-2)", borderRadius: 10, padding: "10px 16px", cursor: "pointer", transition: "background 150ms ease", minHeight: 40 }}
                       >
                         {d.label}
                       </button>
@@ -606,21 +666,21 @@ export default function Home() {
                 </div>
               )}
               {fileHint && (
-                <span style={{ fontSize: 13, color: "#b45309" }} role="status">{fileHint}</span>
+                <span style={{ fontSize: 13, color: "var(--b-amber-fg)" }} role="status">{fileHint}</span>
               )}
             </div>
           </div>
 
           {missing.length > 0 && (
-            <div role="alert" style={{ display: "flex", gap: 12, background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 12, padding: "16px 18px", marginTop: 14 }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 2 }}>
+            <div role="alert" style={{ display: "flex", gap: 12, background: "var(--err-bg)", border: "1px solid var(--err-bd)", borderRadius: 12, padding: "16px 18px", marginTop: 14 }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--err-icon)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 2 }}>
                 <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                 <line x1="12" y1="9" x2="12" y2="13" />
                 <line x1="12" y1="17" x2="12.01" y2="17" />
               </svg>
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <div style={{ fontSize: 14.5, fontWeight: 600, color: "#991b1b" }}>Kolom wajib tidak ditemukan: {missing.join(", ")}.</div>
-                <div style={{ fontSize: 13.5, color: "#b91c1c" }}>
+                <div style={{ fontSize: 14.5, fontWeight: 600, color: "var(--err-title)" }}>Kolom wajib tidak ditemukan: {missing.join(", ")}.</div>
+                <div style={{ fontSize: 13.5, color: "var(--err-text)" }}>
                   Kolom yang dibutuhkan: <span style={{ fontFamily: MONO }}>sku_id, nama_produk, tanggal, qty_terjual, stok_saat_ini</span>.
                 </div>
               </div>
@@ -633,29 +693,29 @@ export default function Home() {
           {showResultsHeader && <SectionHeading num="03" title="Hasil rekomendasi" />}
 
           {showError && (
-            <div role="alert" style={{ display: "flex", gap: 12, background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 12, padding: "16px 18px" }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 2 }}>
+            <div role="alert" style={{ display: "flex", gap: 12, background: "var(--err-bg)", border: "1px solid var(--err-bd)", borderRadius: 12, padding: "16px 18px" }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--err-icon)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 2 }}>
                 <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                 <line x1="12" y1="9" x2="12" y2="13" />
                 <line x1="12" y1="17" x2="12.01" y2="17" />
               </svg>
-              <div style={{ fontSize: 14.5, fontWeight: 600, color: "#991b1b", lineHeight: 1.55 }}>{errorMsg}</div>
+              <div style={{ fontSize: 14.5, fontWeight: 600, color: "var(--err-title)", lineHeight: 1.55 }}>{errorMsg}</div>
             </div>
           )}
 
           {showLoading && (
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, background: "#fff", border: "1px solid #e6e9ed", borderRadius: 12, padding: "16px 18px", maxWidth: 380 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: "16px 18px", maxWidth: 380 }}>
                 {STAGES.map((label, i) => {
                   const done = i < stage, active = i === stage;
                   return (
-                    <div key={label} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13.5, fontWeight: 500, color: done ? "#0f766e" : active ? "#0f172a" : "#94a3b8" }}>
+                    <div key={label} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13.5, fontWeight: 500, color: done ? "var(--brand)" : active ? "var(--text)" : "var(--text-5)" }}>
                       {done ? (
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f766e" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                       ) : active ? (
-                        <span style={{ width: 13, height: 13, border: "2px solid #ccfbf1", borderTopColor: "#0f766e", borderRadius: "50%", display: "inline-block", animation: "scSpin 700ms linear infinite" }} />
+                        <span style={{ width: 13, height: 13, border: "2px solid var(--brand-border)", borderTopColor: "var(--brand)", borderRadius: "50%", display: "inline-block", animation: "scSpin 700ms linear infinite" }} />
                       ) : (
-                        <span style={{ width: 13, height: 13, border: "1.5px solid #d7dde3", borderRadius: "50%", display: "inline-block" }} />
+                        <span style={{ width: 13, height: 13, border: "1.5px solid var(--border-soft)", borderRadius: "50%", display: "inline-block" }} />
                       )}
                       {label}
                     </div>
@@ -663,13 +723,13 @@ export default function Home() {
                 })}
               </div>
               {[1, 2, 3].map((s) => (
-                <div key={s} style={{ background: "#fff", border: "1px solid #e6e9ed", borderRadius: 14, padding: 20, display: "flex", flexDirection: "column", gap: 12, animation: "scPulse 1.4s ease-in-out infinite" }}>
+                <div key={s} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, padding: 20, display: "flex", flexDirection: "column", gap: 12, animation: "scPulse 1.4s ease-in-out infinite" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                    <div style={{ height: 16, width: "40%", background: "#e2e8f0", borderRadius: 6 }} />
-                    <div style={{ height: 24, width: 140, background: "#e2e8f0", borderRadius: 999 }} />
+                    <div style={{ height: 16, width: "40%", background: "var(--skeleton)", borderRadius: 6 }} />
+                    <div style={{ height: 24, width: 140, background: "var(--skeleton)", borderRadius: 999 }} />
                   </div>
-                  <div style={{ height: 12, width: "85%", background: "#eef2f7", borderRadius: 6 }} />
-                  <div style={{ height: 12, width: "60%", background: "#eef2f7", borderRadius: 6 }} />
+                  <div style={{ height: 12, width: "85%", background: "var(--skeleton-2)", borderRadius: 6 }} />
+                  <div style={{ height: 12, width: "60%", background: "var(--skeleton-2)", borderRadius: 6 }} />
                 </div>
               ))}
             </div>
@@ -681,7 +741,7 @@ export default function Home() {
                 <h3 style={{ margin: 0, fontFamily: HEAD, fontSize: 24, fontWeight: 800, letterSpacing: "-0.02em" }}>Rekomendasi order</h3>
                 <button
                   onClick={() => copyOrders(recs)}
-                  style={{ fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13.5, fontWeight: 600, color: copied ? "#0f766e" : "#334155", background: copied ? "#f0fdfa" : "#fff", border: `1px solid ${copied ? "#99f6e4" : "#d7dde3"}`, borderRadius: 9, padding: "9px 14px", cursor: "pointer", transition: "background 150ms ease,color 150ms ease" }}
+                  style={{ fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13.5, fontWeight: 600, color: copied ? "var(--brand)" : "var(--text-2)", background: copied ? "var(--brand-bg)" : "var(--surface)", border: `1px solid ${copied ? "var(--brand-border-2)" : "var(--border-soft)"}`, borderRadius: 9, padding: "9px 14px", cursor: "pointer", transition: "background 150ms ease,color 150ms ease" }}
                 >
                   {copied ? (
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
@@ -692,15 +752,15 @@ export default function Home() {
                 </button>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 1, background: "#e2e8f0", border: "1px solid #e2e8f0", borderRadius: 12, overflow: "hidden" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 1, background: "var(--border-2)", border: "1px solid var(--border-2)", borderRadius: 12, overflow: "hidden" }}>
                 {[
-                  { label: "Total SKU", value: data.ringkasan.total_sku, bg: "#0f172a", vc: "#fff", lc: "#94a3b8" },
-                  { label: "Tambah order", value: counts.tambah_order, bg: "#fff", vc: "#1d4ed8", lc: "#64748b" },
-                  { label: "Kurangi order", value: counts.kurangi_order, bg: "#fff", vc: "#b45309", lc: "#64748b" },
-                  { label: "Stok aman", value: counts.stok_aman, bg: "#fff", vc: "#15803d", lc: "#64748b" },
-                  { label: "Data belum cukup", value: counts.data_belum_cukup, bg: "#fff", vc: "#475569", lc: "#64748b" },
+                  { label: "Total SKU", value: data.ringkasan.total_sku, bg: "var(--stat-hero-bg)", vc: "var(--stat-hero-fg)", lc: "var(--text-5)" },
+                  { label: "Tambah order", value: counts.tambah_order, bg: "var(--surface)", vc: "var(--b-blue-fg)", lc: "var(--text-6)" },
+                  { label: "Kurangi order", value: counts.kurangi_order, bg: "var(--surface)", vc: "var(--b-amber-fg)", lc: "var(--text-6)" },
+                  { label: "Stok aman", value: counts.stok_aman, bg: "var(--surface)", vc: "var(--b-green-fg)", lc: "var(--text-6)" },
+                  { label: "Data belum cukup", value: counts.data_belum_cukup, bg: "var(--surface)", vc: "var(--b-gray-fg)", lc: "var(--text-6)" },
                   ...(data.ringkasan.baris_diskip > 0
-                    ? [{ label: "Baris di-skip", value: data.ringkasan.baris_diskip, bg: "#fff", vc: "#dc2626", lc: "#64748b" }]
+                    ? [{ label: "Baris di-skip", value: data.ringkasan.baris_diskip, bg: "var(--surface)", vc: "var(--err-icon)", lc: "var(--text-6)" }]
                     : []),
                 ].map((st) => (
                   <div key={st.label} style={{ background: st.bg, padding: "14px 16px", display: "flex", flexDirection: "column", gap: 2 }}>
@@ -711,7 +771,7 @@ export default function Home() {
               </div>
 
               {data.ringkasan.catatan.map((c) => (
-                <p key={c} style={{ margin: 0, fontSize: 12.5, color: "#94a3b8", fontStyle: "italic" }}>{c}</p>
+                <p key={c} style={{ margin: 0, fontSize: 12.5, color: "var(--text-5)", fontStyle: "italic" }}>{c}</p>
               ))}
 
               <div role="group" aria-label="Filter rekomendasi" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -719,7 +779,7 @@ export default function Home() {
                   const active = filter === f.key;
                   const n = f.key === "semua" ? recs.length : counts[f.key];
                   return (
-                    <button key={f.key} onClick={() => setFilter(f.key)} aria-pressed={active} style={{ fontFamily: "inherit", fontSize: 13.5, fontWeight: 600, padding: "7px 14px", borderRadius: 999, cursor: "pointer", transition: "background 150ms ease", background: active ? "#0f766e" : "#fff", color: active ? "#fff" : "#475569", border: `1px solid ${active ? "#0f766e" : "#e2e8f0"}`, fontVariantNumeric: "tabular-nums" }}>
+                    <button key={f.key} onClick={() => setFilter(f.key)} aria-pressed={active} style={{ fontFamily: "inherit", fontSize: 13.5, fontWeight: 600, padding: "7px 14px", borderRadius: 999, cursor: "pointer", transition: "background 150ms ease", background: active ? "var(--brand)" : "var(--surface)", color: active ? "var(--brand-on)" : "var(--text-2)", border: `1px solid ${active ? "var(--brand)" : "var(--border-2)"}`, fontVariantNumeric: "tabular-nums" }}>
                       {f.label} · {n}
                     </button>
                   );
@@ -727,20 +787,20 @@ export default function Home() {
               </div>
 
               {filtered.length === 0 ? (
-                <div style={{ border: "1.5px dashed #d7dde3", borderRadius: 14, padding: "36px 24px", textAlign: "center", display: "flex", flexDirection: "column", gap: 8, alignItems: "center" }}>
-                  <span style={{ fontSize: 14.5, fontWeight: 600, color: "#52606f" }}>Tidak ada produk dalam kategori ini</span>
-                  <button onClick={() => setFilter("semua")} className="sc-linkbtn" style={{ fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "#0f766e", background: "none", border: "none", cursor: "pointer", textDecoration: "underline", padding: 0 }}>
+                <div style={{ border: "1.5px dashed var(--border-soft)", borderRadius: 14, padding: "36px 24px", textAlign: "center", display: "flex", flexDirection: "column", gap: 8, alignItems: "center" }}>
+                  <span style={{ fontSize: 14.5, fontWeight: 600, color: "var(--text-3)" }}>Tidak ada produk dalam kategori ini</span>
+                  <button onClick={() => setFilter("semua")} className="sc-linkbtn" style={{ fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: "var(--brand)", background: "none", border: "none", cursor: "pointer", textDecoration: "underline", padding: 0 }}>
                     Tampilkan semua
                   </button>
                 </div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   {filtered.map((r, i) => {
-                    const b = BADGE[r.aksi], t = TILE[r.aksi];
+                    const b = BADGE[r.aksi];
                     const warn = r.aksi === "kurangi_order" && r.sisa_umur_simpan_hari != null && r.sisa_umur_simpan_hari <= r.horizon_hari;
                     return (
-                      <article key={r.sku_id} style={{ background: "#fff", border: "1px solid #e6e9ed", borderRadius: 14, boxShadow: "0 1px 2px rgba(15,23,42,0.03)", animation: "scIn 320ms ease both", animationDelay: `${i * 70}ms`, display: "grid", gridTemplateColumns: "auto 1fr", gap: 16, padding: 20 }}>
-                        <div style={{ width: 40, height: 40, borderRadius: 11, background: t.bg, border: `1px solid ${t.bd}`, display: "flex", alignItems: "center", justifyContent: "center", color: t.fg }}>
+                      <article key={r.sku_id} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, boxShadow: "var(--shadow-card)", animation: "scIn 320ms ease both", animationDelay: `${i * 70}ms`, display: "grid", gridTemplateColumns: "auto 1fr", gap: 16, padding: 20 }}>
+                        <div style={{ width: 40, height: 40, borderRadius: 11, background: b.bg, border: `1px solid ${b.bd}`, display: "flex", alignItems: "center", justifyContent: "center", color: b.fg }}>
                           {r.aksi === "tambah_order" && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>}
                           {r.aksi === "kurangi_order" && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="7" y1="7" x2="17" y2="17" /><polyline points="17 7 17 17 7 17" /></svg>}
                           {r.aksi === "stok_aman" && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>}
@@ -750,7 +810,7 @@ export default function Home() {
                           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", alignItems: "flex-start", justifyContent: "space-between" }}>
                             <div style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
                               <span style={{ fontFamily: HEAD, fontSize: 17, fontWeight: 700, letterSpacing: "-0.01em" }}>{r.nama_produk}</span>
-                              <span style={{ fontSize: 12, color: "#94a3b8", fontFamily: MONO }}>{r.sku_id}</span>
+                              <span style={{ fontSize: 12, color: "var(--text-5)", fontFamily: MONO }}>{r.sku_id}</span>
                             </div>
                             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, padding: "5px 12px", borderRadius: 999, whiteSpace: "nowrap", background: b.bg, color: b.fg, border: `1px solid ${b.bd}` }}>
                               {warn && (
@@ -759,8 +819,8 @@ export default function Home() {
                               {b.text(r)}
                             </span>
                           </div>
-                          <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.62, color: "#334155" }}>{r.alasan}</p>
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 32px", borderTop: "1px solid #f1f5f9", paddingTop: 12 }}>
+                          <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.62, color: "var(--text-2)" }}>{r.alasan}</p>
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 32px", borderTop: "1px solid var(--border-3)", paddingTop: 12 }}>
                             <Stat label={`Forecast ${r.horizon_hari} hari`} value={r.forecast_permintaan == null ? "—" : `${r.forecast_permintaan} unit`} />
                             <Stat label="Stok saat ini" value={`${r.stok_saat_ini} unit`} />
                             <Stat label="Sisa umur simpan" value={r.sisa_umur_simpan_hari == null ? "non-perishable" : `${r.sisa_umur_simpan_hari} hari`} />
@@ -777,7 +837,7 @@ export default function Home() {
       </main>
 
       {/* ============ FOOTER ============ */}
-      <footer style={{ background: "#0f172a", marginTop: 56 }}>
+      <footer style={{ background: "var(--footer-bg)", marginTop: 56 }}>
         <div style={{ maxWidth: 1080, margin: "0 auto", padding: 24, display: "flex", flexWrap: "wrap", gap: "8px 32px", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontSize: 13, color: "#94a3b8", maxWidth: 520, lineHeight: 1.6 }}>
             Rekomendasi bersifat estimasi — keputusan akhir tetap di tangan Anda.
@@ -794,9 +854,9 @@ export default function Home() {
 function SectionHeading({ num, title }: { num: string; title: string }) {
   return (
     <div style={{ display: "flex", alignItems: "baseline", gap: 14, marginBottom: 20 }}>
-      <span style={{ fontFamily: MONO, fontSize: 12, color: "#94a3b8" }}>{num}</span>
-      <h2 style={{ margin: 0, fontFamily: HEAD, fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", textTransform: "uppercase", color: "#334155" }}>{title}</h2>
-      <div style={{ flex: 1, borderTop: "1px solid #e2e8f0", transform: "translateY(-3px)" }} />
+      <span style={{ fontFamily: MONO, fontSize: 12, color: "var(--text-5)" }}>{num}</span>
+      <h2 style={{ margin: 0, fontFamily: HEAD, fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", textTransform: "uppercase", color: "var(--text-2)" }}>{title}</h2>
+      <div style={{ flex: 1, borderTop: "1px solid var(--border-2)", transform: "translateY(-3px)" }} />
     </div>
   );
 }
@@ -804,7 +864,7 @@ function SectionHeading({ num, title }: { num: string; title: string }) {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 105 }}>
-      <span style={{ fontSize: 11, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em", fontFamily: MONO }}>{label}</span>
+      <span style={{ fontSize: 11, color: "var(--text-5)", textTransform: "uppercase", letterSpacing: "0.05em", fontFamily: MONO }}>{label}</span>
       <span style={{ fontSize: 14.5, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{value}</span>
     </div>
   );
