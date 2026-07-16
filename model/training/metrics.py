@@ -26,6 +26,33 @@ def wape(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     return float(np.sum(np.abs(y_true - y_pred)) / denom)
 
 
+def agregat_lintas_sku(
+    per_sku: list[dict], y_true_all: np.ndarray, y_pred_all: np.ndarray
+) -> dict[str, float]:
+    """Gabungkan metrik banyak SKU dengan DUA cara agregasi sekaligus.
+
+    Ini bukan detail kosmetik — perbedaannya sempat menyesatkan kami:
+
+    - **macro** (rata-rata metrik per SKU): tiap SKU berbobot sama, tanpa
+      memandang volumenya. Cocok untuk pertanyaan "seberapa baik model untuk
+      SKU tipikal?", tapi SKU bervolume sangat kecil punya denominator WAPE
+      mungil sehingga nilainya meledak dan mendominasi rata-rata.
+    - **micro** (global: sum|e| / sum|y| atas seluruh SKU): ini DEFINISI BAKU
+      WAPE, terbobot volume. Menjawab "berapa persen total unit yang salah
+      diramal?" — paling dekat dengan dampak rupiah.
+
+    Diukur di data kami: Chronos menang telak di macro-WAPE (0.567 vs 0.632
+    milik ma7) TAPI kalah tipis di micro-WAPE (0.520 vs 0.517). Seluruh
+    keunggulan macro datang dari 10% SKU terkecil yang cuma menyumbang 2.5%
+    volume. Klaim "10% lebih baik" hanya benar di satu cara agregasi, jadi
+    KEDUANYA wajib dilaporkan agar kesimpulan tidak menyesatkan.
+    """
+    hasil = {f"{k}_macro": float(np.nanmean([r[k] for r in per_sku])) for k in per_sku[0]}
+    hasil["WAPE_micro"] = wape(y_true_all, y_pred_all)
+    hasil["MAE_micro"] = mae(y_true_all, y_pred_all)
+    return hasil
+
+
 def mase(
     y_true: np.ndarray,
     y_pred: np.ndarray,

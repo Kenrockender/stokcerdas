@@ -51,12 +51,53 @@ Threshold absolut tebakan menggolongkan **99% SKU** sebagai "sering stockout" (d
 
 ### Angka baseline nyata (masuk proposal)
 
-| Baseline | MASE | WAPE | MAE | RMSE |
-|---|---|---|---|---|
-| **ma7** | **0,949** | **0,632** | 15,59 | 19,21 |
-| snaive7 | 1,196 | 0,782 | 18,31 | 23,60 |
+| Baseline | MASE | WAPE macro | WAPE micro | MAE | RMSE |
+|---|---|---|---|---|---|
+| **ma7** | **0,949** | **0,632** | **0,517** | 15,59 | 19,21 |
+| snaive7 | 1,196 | 0,782 | 0,608 | 18,31 | 23,60 |
 
-⚠️ **Implikasi penting:** kriteria awal PRD "MASE < 1" **sudah dicapai baseline ma7 (0,949) tanpa AI**. Bar sesungguhnya sudah dikalibrasi ulang di PRD §9 → target: **WAPE ≤ 0,569 dan MASE ≤ 0,854** (≥10% lebih baik dari ma7).
+⚠️ **Implikasi penting:** kriteria awal PRD "MASE < 1" **sudah dicapai baseline ma7 (0,949) tanpa AI**.
+
+## 🔬 Fine-tuning Chronos (ML7) — hasil & dua jebakan metodologi
+
+Setup: `finetune_chronos.py`, Chronos-T5-mini (20M), 100 toko → 3.093 deret → 30k jendela geser (64→7), GPU RTX 4050, ~4 menit/3 epoch. Holdout 7 hari dipotong dari training sehingga split identik dengan `baseline_eval.py` (tanpa kebocoran).
+
+### Hasil final (seed 42, num_samples 100)
+
+| Model | MASE | WAPE macro | **WAPE micro** | **MAE** |
+|---|---|---|---|---|
+| ma7 (baseline) | **0,949** | 0,632 | 0,517 | 15,59 |
+| Chronos zero-shot | 0,973 | 0,569 | 0,520 | 15,66 |
+| **Chronos fine-tuned** | 0,964 | **0,556** | **0,512** | **15,44** |
+
+**Fine-tuning memberi perbaikan nyata tapi sederhana** atas zero-shot (WAPE micro 0,520 → 0,512; MAE 15,66 → 15,44), dan model akhir mengalahkan ma7 di WAPE (kedua agregasi) serta MAE — **tapi kalah di MASE** (0,964 vs 0,949). Sebagian besar kemampuan datang dari bobot pretrained, bukan dari fine-tuning kami; itu dilaporkan apa adanya.
+
+### ⚠️ Jebakan 1: macro vs micro WAPE membalik kesimpulan
+
+Awalnya kami hanya merata-ratakan WAPE per SKU (**macro**) dan menyimpulkan model "10% lebih baik dari baseline". Itu **menyesatkan**: dengan **micro**-WAPE (definisi baku: `sum|e| / sum|y|` global, terbobot volume), baseline ma7 justru sempat menang.
+
+Sebabnya terukur: seluruh keunggulan macro datang dari **10% SKU bervolume terkecil** — di situ WAPE ma7 meledak ke 1,321 sementara Chronos 0,765. Padahal SKU-SKU itu **cuma 2,5% dari volume total**, tapi macro-average memberinya bobot 10%, setara SKU besar.
+
+→ `metrics.agregat_lintas_sku()` kini **selalu** melaporkan keduanya, dan `eval_chronos.py` mencetak keduanya berdampingan. Klaim keunggulan wajib menyebut agregasinya.
+
+Sisi positifnya, ini juga temuan produk yang sah: **Chronos jauh unggul di SKU lambat/bervolume kecil** (WAPE 0,77 vs 1,32) — justru bagian yang paling sulit ditebak intuisi pemilik warung dan paling tidak stabil untuk moving average.
+
+### ⚠️ Jebakan 2: prediksi Chronos stokastik → "optimasi" LR sempat mengejar derau
+
+Chronos-T5 meramal dengan menyampel banyak jalur lalu mengambil kuantil. Checkpoint **yang sama** menghasilkan WAPE 0,565 dan 0,577 di dua run berbeda (~2% swing). Perbandingan LR awal kami (0,565 vs 0,573 vs 0,574) seluruhnya berada **di dalam derau itu** — kesimpulan "lr 1e-5 paling baik" ternyata salah.
+
+Setelah `torch.manual_seed()` ditetapkan dan `num_samples` dinaikkan ke 100, urutan sebenarnya terbalik: **lr 1e-4 justru yang terbaik**. → `eval_chronos.py` kini memakai `--seed` (default 42) dan meneruskan `--num-samples`.
+
+### Latensi (NFR §11) — diukur, bukan diasumsikan
+
+Juri menjalankan via `docker compose` di **CPU**, sedangkan Chronos-T5 autoregresif:
+
+| Device | 184 SKU | 12 SKU (dataset demo) | 200 SKU (batas atas) |
+|---|---|---|---|
+| CPU | 8,9 s | 0,6 s | ~9,7 s |
+| GPU | 2,0 s | 0,1 s | ~2,2 s |
+
+Aman: alur demo juri (12 SKU) selesai < 1 detik di CPU. Batas atas 200 SKU ~10 detik — masih "hitungan detik" sesuai NFR, tapi jadi alasan kuat untuk menahan batas SKU di 200.
 
 ## 📊 Dataset acuan kedua (PRD §8.1) — hasil & keputusannya
 

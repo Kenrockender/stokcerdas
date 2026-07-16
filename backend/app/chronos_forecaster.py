@@ -45,7 +45,7 @@ class ChronosForecaster:
         context = torch.tensor(daily_qty.values, dtype=torch.float32)
         # Kuantil per langkah: median sebagai titik, (q90-q10)/2.56 ~ sigma harian
         quantiles, _ = self._pipeline.predict_quantiles(
-            context=context.unsqueeze(0),
+            inputs=context.unsqueeze(0),
             prediction_length=horizon,
             quantile_levels=[0.1, 0.5, 0.9],
         )

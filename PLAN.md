@@ -39,7 +39,7 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 - [x] **ML1** — Download FreshRetailNet-50K (train+eval parquet di `model/data_work/`, tidak perlu login HF); EDA awal sudah dilakukan lewat script: skema, distribusi penjualan, pola stockout per jam, verifikasi encoding. Temuan lengkap di `model/training/README.md`. **Notebook `01_eda.ipynb` belum ada** — EDA masih berupa script ad-hoc
 - [x] **ML2** — Subset kerja: `--max-stores 20 --max-sku 40` → 184 SKU × 90 hari (data sumber sudah harian, agregasi hourly tidak diperlukan — lihat koreksi PRD §8.1)
 - [x] **ML3** — Baseline + harness MASE/WAPE jalan di data asli. **Angka tercatat: ma7 MASE 0,949 / WAPE 0,632; snaive7 MASE 1,196 / WAPE 0,782.** Kriteria sukses PRD §9 sudah dikalibrasi ulang (bar lama 'MASE<1' ternyata sudah dicapai baseline tanpa AI)
-- [ ] **ML4** — Putuskan lingkungan fine-tuning: GPU credit panitia (tanya di TM) atau Plan B Colab/Kaggle; smoke test load Chronos-T5-mini + jalankan 1 langkah training di lingkungan terpilih
+- [x] **ML4** — Lingkungan fine-tuning: **GPU lokal RTX 4050 (6 GB) sudah cukup** — 3 epoch Chronos-T5-mini ~4 menit. Tidak perlu GPU credit panitia maupun Colab/Kaggle. torch 2.11+cu128 terpasang di venv backend
 
 ### Track Aplikasi (BE + FE)
 - [x] **BE1** — Inisialisasi repo GitHub **public**, struktur sesuai tech-stack §6, Conventional Commits sejak commit pertama
@@ -57,7 +57,7 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 ### Track Model (ML)
 - [x] **ML5** — Penanganan censored demand: `preprocessing.py`, **sudah dijalankan di dataset asli**; 2 bug ditemukan & diperbaiki (jendela jam 24h→6-22 yang menyebabkan koreksi 16×; skala penjualan ternormalisasi). Regression test terkunci
 - [x] **ML6** — Sintesis `stok_saat_ini` + `sisa_umur_simpan_hari`; threshold stockout dikalibrasi ke distribusi asli (median split — tebakan absolut 0,15 ternyata menggolongkan 99% SKU "sering stockout"). **Days-of-cover sudah dikalibrasi ke dataset acuan kedua (Kaggle)** via `calibrate_days_of_cover.py` — acuan ternyata sintetik-flat (std 0,051) sehingga hanya rasio sebarannya yang dipakai, titik tengah di-anchor ke siklus order 7 hari (lihat PRD §8.1)
-- [ ] **ML7** — Mulai fine-tuning Chronos di subset kerja; simpan konfigurasi & log tiap run (bahan "proses iteratif" di proposal)
+- [x] **ML7** — Fine-tuning Chronos-T5-mini selesai (`finetune_chronos.py`, loop sendiri tanpa gluonts/arrow). Hasil: WAPE micro 0,512 vs ma7 0,517; MAE 15,44 vs 15,59 — **menang tipis**; MASE 0,964 vs 0,949 **kalah**. Dua jebakan metodologi ditemukan & diperbaiki (macro-vs-micro WAPE membalik kesimpulan; prediksi stokastik membuat 'optimasi' LR mengejar derau). Detail: `model/training/README.md`
 - [ ] **ML8** — Generate **dataset demo** (CSV kecil sesuai kontrak §7.4) → commit ke `data/demo/`
 
 ### Track Aplikasi (BE + FE)
