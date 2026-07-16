@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -47,22 +47,23 @@ const AKSI_STYLE: Record<Aksi, { label: string; className: string }> = {
 
 export default function Home() {
   const [file, setFile] = useState<File | null>(null);
+  const [demoDatasets, setDemoDatasets] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ApiResponse | null>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!file) {
-      setError("Pilih file CSV terlebih dahulu.");
-      return;
-    }
+  useEffect(() => {
+    fetch(`${API_URL}/api/demo-datasets`)
+      .then((r) => r.json())
+      .then((d) => setDemoDatasets(d.datasets ?? []))
+      .catch(() => setDemoDatasets([]));
+  }, []);
+
+  async function kirim(body: FormData) {
     setLoading(true);
     setError(null);
     setResult(null);
     try {
-      const body = new FormData();
-      body.append("file", file);
       const res = await fetch(`${API_URL}/api/recommendations`, {
         method: "POST",
         body,
@@ -82,23 +83,35 @@ export default function Home() {
     }
   }
 
+  function handleUpload(e: React.FormEvent) {
+    e.preventDefault();
+    if (!file) {
+      setError("Pilih file CSV terlebih dahulu, atau gunakan dataset demo.");
+      return;
+    }
+    const fd = new FormData();
+    fd.append("file", file);
+    void kirim(fd);
+  }
+
+  function handleDemo(nama: string) {
+    const fd = new FormData();
+    fd.append("demo_dataset", nama);
+    void kirim(fd);
+  }
+
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
       <header className="mb-8">
         <h1 className="text-3xl font-bold">StokCerdas</h1>
         <p className="mt-1 text-slate-600">
           Upload riwayat penjualan (CSV), dapatkan rekomendasi pengadaan stok
-          per produk untuk {""}
-          7 hari ke depan.
-        </p>
-        <p className="mt-1 text-xs text-slate-400">
-          Model masih dalam pengembangan — hasil saat ini berbasis baseline
-          sederhana dan paling akurat untuk pola data serupa dataset demo.
+          per produk untuk 7 hari ke depan.
         </p>
       </header>
 
       <form
-        onSubmit={handleSubmit}
+        onSubmit={handleUpload}
         className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm"
       >
         <label className="block text-sm font-medium" htmlFor="csv">
@@ -106,8 +119,8 @@ export default function Home() {
         </label>
         <p className="mt-1 text-xs text-slate-500">
           Kolom wajib: sku_id, nama_produk, tanggal (YYYY-MM-DD), qty_terjual,
-          stok_saat_ini. Opsional: sisa_umur_simpan_hari. Contoh format ada di{" "}
-          <code className="rounded bg-slate-100 px-1">data/demo/</code>.
+          stok_saat_ini. Opsional: sisa_umur_simpan_hari. Maks. 200 SKU / 5 MB,
+          riwayat minimal 14 hari per SKU.
         </p>
         <input
           id="csv"
@@ -116,13 +129,31 @@ export default function Home() {
           className="mt-3 block w-full text-sm file:mr-3 file:rounded file:border-0 file:bg-slate-800 file:px-4 file:py-2 file:text-white hover:file:bg-slate-700"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />
-        <button
-          type="submit"
-          disabled={loading}
-          className="mt-4 rounded bg-emerald-600 px-5 py-2 font-medium text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {loading ? "Memproses…" : "Buat Rekomendasi"}
-        </button>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={loading}
+            className="rounded bg-emerald-600 px-5 py-2 font-medium text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading ? "Memproses…" : "Buat Rekomendasi"}
+          </button>
+          {demoDatasets.length > 0 && (
+            <span className="text-sm text-slate-500">
+              atau coba tanpa file:
+            </span>
+          )}
+          {demoDatasets.map((d) => (
+            <button
+              key={d}
+              type="button"
+              disabled={loading}
+              onClick={() => handleDemo(d)}
+              className="rounded border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Dataset demo: {d.replace(/\.csv$/, "")}
+            </button>
+          ))}
+        </div>
       </form>
 
       {error && (
@@ -133,9 +164,16 @@ export default function Home() {
 
       {result && (
         <section className="mt-8">
-          <h2 className="text-xl font-semibold">
-            Rekomendasi ({result.ringkasan.total_sku} SKU)
-          </h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-xl font-semibold">
+              Rekomendasi ({result.ringkasan.total_sku} SKU)
+            </h2>
+            {result.ringkasan.baris_diskip > 0 && (
+              <span className="text-xs text-amber-700">
+                {result.ringkasan.baris_diskip} baris di-skip
+              </span>
+            )}
+          </div>
           {result.ringkasan.catatan.map((c) => (
             <p key={c} className="mt-1 text-xs text-slate-500">
               {c}
