@@ -41,3 +41,25 @@ DATE_FORMAT = "%Y-%m-%d"
 # Dev lokal: cwd = backend/, data ada di ../data/demo
 _DEMO_CANDIDATES = [Path("data/demo"), Path("../data/demo")]
 DEMO_DIR = next((p for p in _DEMO_CANDIDATES if p.is_dir()), _DEMO_CANDIDATES[0])
+
+# Label & asal-usul tiap dataset demo. Ditampilkan apa adanya di UI supaya
+# pengguna/juri tahu mana data nyata dan mana yang cuma ilustrasi — jangan
+# sampai angka buatan disangka hasil pengukuran sungguhan.
+DEMO_DATASET_INFO: dict[str, dict[str, str]] = {
+    "demo_toko_kelontong.csv": {
+        "label": "Contoh Toko Kelontong (ilustrasi)",
+        "catatan": (
+            "Dataset ilustrasi: angka penjualan dan nama produk dibuat-buat "
+            "untuk contoh alur, bukan data nyata."
+        ),
+    },
+    "demo_freshretail_asli.csv": {
+        "label": "Data Nyata FreshRetailNet (12 SKU)",
+        "catatan": (
+            "Data nyata: subset FreshRetailNet-50K (Dingdong-Inc, CC BY 4.0) "
+            "setelah koreksi censored demand. Nama produk berupa ID kategori "
+            "karena dataset sumber tidak menyediakan nama; stok & umur simpan "
+            "disintesis dari pola stockout historis."
+        ),
+    },
+}

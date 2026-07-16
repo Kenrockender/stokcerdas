@@ -42,9 +42,16 @@ def health() -> dict:
 
 @app.get("/api/demo-datasets")
 def list_demo_datasets() -> dict:
-    """Dataset demo bawaan — fallback bila user/juri tidak punya file (PRD §6)."""
-    files = sorted(p.name for p in config.DEMO_DIR.glob("*.csv"))
-    return {"datasets": files}
+    """Dataset demo bawaan — fallback bila user/juri tidak punya file (PRD §6).
+
+    Tiap entri membawa `label` yang menyatakan asal-usulnya (data nyata vs
+    ilustrasi) supaya UI bisa menampilkannya tanpa menebak dari nama file.
+    """
+    datasets = []
+    for p in sorted(config.DEMO_DIR.glob("*.csv")):
+        info = config.DEMO_DATASET_INFO.get(p.name, {})
+        datasets.append({"file": p.name, "label": info.get("label", p.stem)})
+    return {"datasets": datasets}
 
 
 def _baca_demo(nama: str) -> bytes:
@@ -106,6 +113,10 @@ async def create_recommendations(
         rekomendasi.append(buat_rekomendasi(str(sku_id), nama, stok, shelf, fc))
 
     catatan = list(v.catatan)
+    if demo_dataset:
+        info = config.DEMO_DATASET_INFO.get(demo_dataset)
+        if info:
+            catatan.insert(0, info["catatan"])
     if config.MODEL_BACKEND == "naive":
         catatan.append(
             "Forecast memakai baseline naive (moving average) — "

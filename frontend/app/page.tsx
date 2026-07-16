@@ -90,13 +90,9 @@ const STAGES = [
 const MONO = "'IBM Plex Mono',monospace";
 const HEAD = "'Schibsted Grotesk',sans-serif";
 
-function prettifyDemo(name: string): string {
-  return name
-    .replace(/\.csv$/i, "")
-    .replace(/^demo[_-]?/i, "")
-    .split(/[_-]/)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
+interface DemoDataset {
+  file: string;
+  label: string;
 }
 
 export default function Home() {
@@ -111,7 +107,7 @@ export default function Home() {
   const [copied, setCopied] = useState(false);
   const [data, setData] = useState<ApiResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [demoDatasets, setDemoDatasets] = useState<string[]>([]);
+  const [demoDatasets, setDemoDatasets] = useState<DemoDataset[]>([]);
 
   const resultsRef = useRef<HTMLElement>(null);
   const uploadRef = useRef<HTMLElement>(null);
@@ -159,21 +155,16 @@ export default function Home() {
       });
   }
 
-  async function runForecast(isDemo: boolean) {
-    if (!isDemo) {
+  async function runForecast(demoFile?: string) {
+    if (!demoFile) {
       if (!file) {
-        setFileHint("Pilih file CSV dulu, atau coba dataset demo.");
+        setFileHint("Pilih file CSV dulu, atau coba salah satu dataset demo.");
         return;
       }
       if (missing.length) {
         setFileHint("Perbaiki kolom CSV dulu — lihat peringatan di bawah.");
         return;
       }
-    }
-    const demoName = demoDatasets[0];
-    if (isDemo && !demoName) {
-      setFileHint("Dataset demo belum tersedia di server.");
-      return;
     }
 
     clearTimers();
@@ -193,7 +184,7 @@ export default function Home() {
     const started = Date.now();
     try {
       const body = new FormData();
-      if (isDemo) body.append("demo_dataset", demoName);
+      if (demoFile) body.append("demo_dataset", demoFile);
       else body.append("file", file as File);
 
       const res = await fetch(`${API_URL}/api/recommendations`, {
@@ -284,9 +275,6 @@ export default function Home() {
   recs.forEach((r) => counts[r.aksi]++);
   const filtered = recs.filter((r) => filter === "semua" || r.aksi === filter);
 
-  const demoLabel = demoDatasets[0]
-    ? `Coba dataset demo: ${prettifyDemo(demoDatasets[0])}`
-    : "Coba dataset demo";
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
@@ -390,7 +378,7 @@ export default function Home() {
                 </button>
                 {demoDatasets.length > 0 && (
                   <button
-                    onClick={() => runForecast(true)}
+                    onClick={() => runForecast(demoDatasets[0].file)}
                     className="sc-outline"
                     style={{ fontFamily: "inherit", fontSize: 15, fontWeight: 600, color: "#334155", background: "#fff", border: "1px solid #d7dde3", borderRadius: 10, padding: "13px 20px", cursor: "pointer", transition: "background 150ms ease", minHeight: 44 }}
                   >
@@ -594,15 +582,29 @@ export default function Home() {
                 </div>
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-                <button onClick={() => runForecast(false)} className="sc-primary" style={{ fontFamily: "inherit", fontSize: 15, fontWeight: 600, color: "#fff", background: "#0f766e", border: "none", borderRadius: 10, padding: "12px 22px", cursor: "pointer", transition: "background 150ms ease", minHeight: 44 }}>
+                <button onClick={() => runForecast()} className="sc-primary" style={{ fontFamily: "inherit", fontSize: 15, fontWeight: 600, color: "#fff", background: "#0f766e", border: "none", borderRadius: 10, padding: "12px 22px", cursor: "pointer", transition: "background 150ms ease", minHeight: 44 }}>
                   Buat Rekomendasi
                 </button>
-                {demoDatasets.length > 0 && (
-                  <button onClick={() => runForecast(true)} className="sc-demo" style={{ fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: "#0f766e", background: "#fff", border: "1px solid #99f6e4", borderRadius: 10, padding: "12px 18px", cursor: "pointer", transition: "background 150ms ease", minHeight: 44 }}>
-                    {demoLabel}
-                  </button>
-                )}
               </div>
+              {demoDatasets.length > 0 && (
+                <div style={{ borderTop: "1px solid #eef1f4", paddingTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+                  <span style={{ fontSize: 12.5, color: "#7c8794" }}>
+                    Belum punya file? Coba dataset bawaan:
+                  </span>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    {demoDatasets.map((d) => (
+                      <button
+                        key={d.file}
+                        onClick={() => runForecast(d.file)}
+                        className="sc-demo"
+                        style={{ fontFamily: "inherit", fontSize: 13.5, fontWeight: 600, color: "#0f766e", background: "#fff", border: "1px solid #99f6e4", borderRadius: 10, padding: "10px 16px", cursor: "pointer", transition: "background 150ms ease", minHeight: 40 }}
+                      >
+                        {d.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {fileHint && (
                 <span style={{ fontSize: 13, color: "#b45309" }} role="status">{fileHint}</span>
               )}

@@ -2,6 +2,7 @@
 
 from fastapi.testclient import TestClient
 
+from app import config
 from app.main import app
 
 client = TestClient(app)
@@ -65,9 +66,23 @@ def test_daftar_demo_dataset_dan_pakai_demo():
     assert r.status_code == 200
     datasets = r.json()["datasets"]
     if datasets:  # folder demo ada saat test jalan dari repo
-        r2 = client.post("/api/recommendations", data={"demo_dataset": datasets[0]})
+        assert all({"file", "label"} <= set(d) for d in datasets)
+        r2 = client.post(
+            "/api/recommendations", data={"demo_dataset": datasets[0]["file"]}
+        )
         assert r2.status_code == 200
         assert r2.json()["ringkasan"]["total_sku"] >= 1
 
     r3 = client.post("/api/recommendations", data={"demo_dataset": "../etc/passwd"})
     assert r3.status_code == 400
+
+
+def test_demo_dataset_menyertakan_catatan_asal_usul():
+    """Pengguna/juri harus tahu mana data nyata dan mana ilustrasi —
+    jangan sampai angka buatan disangka hasil pengukuran sungguhan."""
+    for nama, info in config.DEMO_DATASET_INFO.items():
+        if not (config.DEMO_DIR / nama).exists():
+            continue
+        r = client.post("/api/recommendations", data={"demo_dataset": nama})
+        assert r.status_code == 200
+        assert info["catatan"] in r.json()["ringkasan"]["catatan"]
