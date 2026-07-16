@@ -1,1 +1,86 @@
 @import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #f6f7f8;
+  color: #0f172a;
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: #0f766e;
+  text-decoration: none;
+}
+a:hover {
+  color: #115e59;
+  text-decoration: underline;
+}
+
+/* Animasi hasil port dari artifact (scPulse/scSpin/scIn) */
+@keyframes scPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes scSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes scIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Format DC memakai atribut style-hover/style-focus; di React kita pakai
+   kelas + pseudo-selector. !important agar menang atas inline base style. */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+label:focus-within {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+.sc-primary:hover {
+  background: #115e59 !important;
+}
+.sc-outline:hover {
+  background: #f8fafc !important;
+}
+.sc-demo:hover {
+  background: #f0fdfa !important;
+}
+.sc-soft:hover {
+  background: #e2e8f0 !important;
+}
+.sc-linkbtn:hover {
+  text-decoration: underline;
+}
