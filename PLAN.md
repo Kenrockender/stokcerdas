@@ -1,4 +1,4 @@
-# PLAN — Rencana Eksekusi StokCerdas (Penyisihan AIC COMPFEST 18)
+﻿# PLAN — Rencana Eksekusi StokCerdas (Penyisihan AIC COMPFEST 18)
 
 Dokumen ini menurunkan roadmap [PRD.md](PRD.md) §14 menjadi task konkret yang bisa langsung dibagi ke anggota tim. Basis: PRD Draft v2 + [tech-stack.md](tech-stack.md). Deadline submit internal: **24 Agustus 2026** (deadline resmi 25 Agustus 23.55 WIB hanya cadangan darurat).
 
@@ -42,10 +42,10 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 - [ ] **ML4** — Putuskan lingkungan fine-tuning: GPU credit panitia (tanya di TM) atau Plan B Colab/Kaggle; smoke test load Chronos-T5-mini + jalankan 1 langkah training di lingkungan terpilih
 
 ### Track Aplikasi (BE + FE)
-- [ ] **BE1** — Inisialisasi repo GitHub **public**, struktur sesuai tech-stack §6, Conventional Commits sejak commit pertama
-- [ ] **BE2** — Skeleton FastAPI + endpoint `POST /api/recommendations` (dummy response) + `docker-compose.yml` dua service; `docker compose up` → FE bisa fetch BE
-- [ ] **BE3** — Finalisasi kontrak API (skema request/response JSON) + skema CSV persis PRD §7.4 — **dibekukan setelah M1** supaya ML/FE bisa jalan paralel tanpa saling tunggu
-- [ ] **FE1** — Skeleton Next.js satu halaman: form upload + tombol submit + area hasil placeholder
+- [x] **BE1** — Inisialisasi repo GitHub **public**, struktur sesuai tech-stack §6, Conventional Commits sejak commit pertama
+- [x] **BE2** — Skeleton FastAPI + endpoint `POST /api/recommendations` (dummy response) + `docker-compose.yml` dua service; `docker compose up` → FE bisa fetch BE
+- [x] **BE3** — Finalisasi kontrak API (skema request/response JSON) + skema CSV persis PRD §7.4 — **dibekukan setelah M1** supaya ML/FE bisa jalan paralel tanpa saling tunggu
+- [x] **FE1** — Skeleton Next.js satu halaman: form upload + tombol submit + area hasil placeholder
 
 **DoD M1 (22 Juli):** `docker compose up` dari clone bersih menampilkan halaman upload yang memanggil BE (respons dummy); baseline + harness metrik menghasilkan angka; kontrak API/CSV dibekukan.
 **Jika meleset:** potong ML2 ke subset lebih kecil; FE1 boleh geser ke Fase 2.
@@ -61,11 +61,11 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 - [ ] **ML8** — Generate **dataset demo** (CSV kecil sesuai kontrak §7.4) → commit ke `data/demo/`
 
 ### Track Aplikasi (BE + FE)
-- [ ] **BE4** — Parser + validasi CSV lengkap sesuai §7.4: kolom wajib, format tanggal, batas 200 SKU/5 MB, riwayat < 14 hari → status "data belum cukup"; semua error = pesan jelas, bukan 500
-- [ ] **BE5** — **Rule engine** sesuai formula PRD §10 (`B = z×σ_e`, `X = max(0, F−S+B)`, cabang kurangi/tambah/aman) + template teks rekomendasi; parameter `H`, `z` di satu file config
-- [ ] **BE6** — Unit test rule engine: 3 cabang + kasus batas (stok 0, shelf life 0, non-perishable)
-- [ ] **BE7** — Sambungkan pipeline penuh dengan **baseline naive sebagai model sementara**: upload CSV → forecast → rule engine → JSON
-- [ ] **FE2** — Render hasil: tabel/card per SKU dengan indikator warna (kurangi/tambah/aman) + ringkasan baris yang di-skip + loading state
+- [x] **BE4** — Parser + validasi CSV lengkap sesuai §7.4: kolom wajib, format tanggal, batas 200 SKU/5 MB, riwayat < 14 hari → status "data belum cukup"; semua error = pesan jelas, bukan 500
+- [x] **BE5** — **Rule engine** sesuai formula PRD §10 (`B = z×σ_e`, `X = max(0, F−S+B)`, cabang kurangi/tambah/aman) + template teks rekomendasi; parameter `H`, `z` di satu file config
+- [x] **BE6** — Unit test rule engine: 3 cabang + kasus batas (stok 0, shelf life 0, non-perishable)
+- [x] **BE7** — Sambungkan pipeline penuh dengan **baseline naive sebagai model sementara**: upload CSV → forecast → rule engine → JSON
+- [x] **FE2** — Render hasil: tabel/card per SKU dengan indikator warna (kurangi/tambah/aman) + ringkasan baris yang di-skip + loading state
 
 ### Semua
 - [ ] **T1** — **AIC Talks 25 Juli: hadir + isi presensi (bonus 1,5%)**
@@ -79,8 +79,8 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 
 - [ ] **ML9** — Iterasi fine-tuning sampai **kriteria sukses PRD §9** (MASE < 1, WAPE ≥ 10% lebih baik dari baseline) atau maksimal 3 iterasi besar; catat semua hasil
 - [ ] **ML10** — ⚠️ **Keputusan gerbang (5 Agustus):** jika kriteria belum tercapai → jalankan eskalasi §9 berurutan (hyperparameter → koreksi censored demand → ganti varian model). Yang manapun hasilnya, **checkpoint terbaik dikunci paling lambat 12 Agustus** dan hasil dilaporkan jujur
-- [ ] **BE8** — Modul inference: load checkpoint dari `model/checkpoints/` saat startup (mount/copy ke image), interface sama dengan baseline supaya swap = ganti config
-- [ ] **FE3** — Pilihan dataset demo di UI (fallback bila juri tidak punya file) + polish tampilan + disclaimer singkat limitasi model (mitigasi domain shift, PRD §13)
+- [x] **BE8** — Modul inference: load checkpoint dari `model/checkpoints/` saat startup (mount/copy ke image), interface sama dengan baseline supaya swap = ganti config
+- [x] **FE3** — Pilihan dataset demo di UI (fallback bila juri tidak punya file) + polish tampilan + disclaimer singkat limitasi model (mitigasi domain shift, PRD §13)
 - [ ] **PM1** — Mulai outline proposal (struktur PRD §15.3) — jangan tunggu model final; latar belakang + metodologi dataset sudah bisa ditulis. **Verifikasi angka statistik §2 (Kemenkop UKM, Bappenas) ke sumber primer**
 
 **DoD M3 (5 Agustus):** FE terintegrasi penuh; keputusan model (lolos kriteria / jalur eskalasi) tercatat; outline proposal ada.
