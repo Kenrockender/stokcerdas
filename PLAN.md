@@ -55,8 +55,8 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 ## Fase 2 — E2E dengan Baseline + Mulai Fine-tuning (23–29 Juli) → M2
 
 ### Track Model (ML)
-- [ ] **ML5** — Penanganan censored demand (PRD §8.3 poin 2): masking/imputasi periode stockout; dokumentasikan keputusan + limitasi (bahan proposal)
-- [ ] **ML6** — Sintesis `stok_saat_ini` (dari pola stockout historis + referensi range dataset Kaggle inventory) dan `sisa_umur_simpan_hari` (per kategori, asumsi tertulis). Output: script + tabel asumsi
+- [x] **ML5** — Penanganan censored demand (PRD §8.3 poin 2): masking/imputasi periode stockout; dokumentasikan keputusan + limitasi (bahan proposal) — `preprocessing.py`, teruji di data sintetik; **belum dijalankan di dataset asli** (butuh ML1 download selesai)
+- [x] **ML6** — Sintesis `stok_saat_ini` (dari pola stockout historis) dan `sisa_umur_simpan_hari` (dari skor perishability berbasis data, bukan nama kategori — dataset tidak punya nama kategori, lihat `model/training/README.md`). Konstanta days-of-cover **belum dikalibrasi ke Kaggle inventory dataset** (butuh Kaggle API, TODO tim)
 - [ ] **ML7** — Mulai fine-tuning Chronos di subset kerja; simpan konfigurasi & log tiap run (bahan "proses iteratif" di proposal)
 - [ ] **ML8** — Generate **dataset demo** (CSV kecil sesuai kontrak §7.4) → commit ke `data/demo/`
 
