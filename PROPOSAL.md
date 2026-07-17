@@ -1,14 +1,14 @@
 # StokCerdas — Rekomendasi Pengadaan Stok Berbasis Forecasting AI untuk UMKM Retail
 
-**Tim:** `[NAMA TIM]`
+**Tim:** sunib
 **Kompetisi:** AI Innovation Challenge — COMPFEST 18
 **Tema:** AI for the Backbone of the Economy — area **Smart Commerce**
 **Repositori:** `[LINK GITHUB]` · **Bobot model:** [kenrockender/StockCerdasModel](https://huggingface.co/kenrockender/StockCerdasModel)
 
 > **Catatan penyuntingan (hapus sebelum ekspor PDF):**
-> 1. Isi `[NAMA TIM]` dan `[LINK GITHUB]`.
-> 2. **Verifikasi angka di §2** ke sumber primer (Kemenkop UKM, Bappenas) — angka di bawah dari ingatan, belum dicek ulang, dan proposal yang mengutip statistik salah lebih berbahaya daripada tidak mengutip sama sekali.
-> 3. Pastikan tidak ada identitas institusi di mana pun (aturan keras rulebook).
+> 1. Isi `[LINK GITHUB]` (2 tempat) setelah repo publik dibuat.
+> 2. Statistik §2 **sudah diverifikasi** ke sumber primer (17 Juli 2026) — lihat Daftar Pustaka no. 6–7.
+> 3. Pastikan tidak ada identitas institusi di mana pun (aturan keras rulebook) — **termasuk nama tim**.
 > 4. Batas 20 halaman **di luar** cover, daftar pustaka, dan lampiran.
 
 ---
@@ -42,11 +42,13 @@ Keduanya tidak terlihat di pembukuan sebagai "kerugian". Barang busuk dicatat se
 
 ### 2.2 Skala
 
-> ⚠️ **Angka di paragraf ini WAJIB diverifikasi ke sumber primer sebelum submit.**
+**Sisi pelaku.** Indonesia memiliki **65,5 juta UMKM** — 99% dari seluruh unit usaha. Sektor ini menyumbang **61,97% PDB** (≈ Rp9.580 triliun) dan menyerap **97% tenaga kerja** nasional (Kementerian Koperasi dan UKM). Setiap perbaikan kecil pada keputusan operasional di sini terkalikan puluhan juta kali.
 
-UMKM menyumbang sekitar **61% PDB Indonesia** dan menyerap sekitar **97% tenaga kerja** (Kemenkop UKM). Di sisi lain, studi Bappenas (2021) memperkirakan *food loss & waste* Indonesia mencapai **23–48 juta ton per tahun** dengan kerugian ekonomi **Rp213–551 triliun per tahun** — sebagian terjadi di tingkat ritel akibat salah kelola stok barang mudah rusak.
+**Sisi pemborosan.** Kajian *Food Loss and Waste* Bappenas (2021) menemukan Indonesia membuang **23–48 juta ton makanan per tahun** (115–184 kg per kapita), dengan kerugian ekonomi **Rp213–551 triliun per tahun** — setara **4–5% PDB**. Volume itu cukup untuk memberi makan **61–125 juta orang**, yakni 29–47% populasi Indonesia.
 
-Artinya: memperbaiki keputusan kulakan di jutaan toko kecil bukan optimasi marjinal, melainkan menyentuh tulang punggung ekonomi sekaligus salah satu sumber pemborosan terbesar.
+Kedua angka itu bertemu tepat di titik yang kami sasar. Sebagian *food waste* terjadi di tahap distribusi dan ritel — barang yang terlanjur dikulak lalu rusak sebelum terjual. Bagi pemilik warung, tiap kilogram sayur busuk adalah modal yang menguap; secara nasional, akumulasinya masuk hitungan triliunan. **Memperbaiki keputusan kulakan bukan optimasi marjinal — ia menyentuh tulang punggung ekonomi sekaligus salah satu sumber pemborosan terbesar negeri ini.**
+
+> Catatan kejujuran: kami **tidak** mengklaim seluruh Rp213–551 triliun itu dapat diatasi produk ini. Porsi *food waste* di tingkat ritel hanya sebagian dari total (terbesar justru di tahap konsumsi rumah tangga), dan angka itu kami pakai untuk menunjukkan **skala masalah**, bukan ukuran pasar kami.
 
 ### 2.3 Mengapa solusi yang ada tidak menjawab
 
@@ -412,8 +414,9 @@ Kami memilih melaporkan keterbatasan dengan jelas ketimbang membesar-besarkan ha
 3. Ansari, A. F., et al. (2024). *Chronos: Learning the Language of Time Series*. arXiv:2403.07815. https://arxiv.org/abs/2403.07815
 4. Chauhan, A. *Retail Store Inventory Forecasting Dataset*. Kaggle. https://www.kaggle.com/datasets/anirudhchauhan/retail-store-inventory-forecasting-dataset
 5. Hyndman, R. J., & Koehler, A. B. (2006). *Another look at measures of forecast accuracy*. International Journal of Forecasting, 22(4), 679–688.
-6. `[VERIFIKASI]` Kementerian Koperasi dan UKM RI. *Data kontribusi UMKM terhadap PDB dan penyerapan tenaga kerja*.
-7. `[VERIFIKASI]` Bappenas (2021). *Food Loss and Waste in Indonesia*.
+6. Kementerian Koperasi dan UKM RI. *Kontribusi UMKM terhadap PDB (61,97%) dan penyerapan tenaga kerja (97%)*. Diakses 17 Juli 2026. https://linkumkm.id/news/detail/12404/sumbang-61-97-ke-pdb-umkm-serap-97-tenaga-kerja.html
+7. Kementerian PPN/Bappenas (2021). *Laporan Kajian Food Loss and Waste di Indonesia — Pembangunan Rendah Karbon*. https://lcdi-indonesia.id/wp-content/uploads/2021/06/Report-Kajian-FLW-FINAL-4.pdf
+8. Kementerian Koordinator Bidang Perekonomian RI. *Publikasi UMKM naik kelas dan kontribusi ekspor*. https://www.ekon.go.id/publikasi/detail/6152/pemerintah-dorong-umkm-naik-kelas-tingkatkan-kontribusi-terhadap-ekspor-indonesia
 
 ### Sitasi dataset (wajib per lisensi CC BY 4.0)
 
