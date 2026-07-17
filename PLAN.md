@@ -81,7 +81,7 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 - [x] **ML10** — ⚠️ **Keputusan gerbang (5 Agustus):** jika kriteria belum tercapai → jalankan eskalasi §9 berurutan (hyperparameter → koreksi censored demand → ganti varian model). Yang manapun hasilnya, **checkpoint terbaik dikunci paling lambat 12 Agustus** dan hasil dilaporkan jujur. **SELESAI**: lr 1e-4/3 epoch dikunci; menang tipis atas ma7 di WAPE micro (0,512 vs 0,517) & MAE, kalah di MASE — dilaporkan apa adanya
 - [x] **BE8** — Modul inference: load checkpoint dari `model/checkpoints/` saat startup (mount/copy ke image), interface sama dengan baseline supaya swap = ganti config
 - [x] **FE3** — Pilihan dataset demo di UI (fallback bila juri tidak punya file) + polish tampilan + disclaimer singkat limitasi model (mitigasi domain shift, PRD §13)
-- [ ] **PM1** — Mulai outline proposal (struktur PRD §15.3) — jangan tunggu model final; latar belakang + metodologi dataset sudah bisa ditulis. **Verifikasi angka statistik §2 (Kemenkop UKM, Bappenas) ke sumber primer**
+- [x] **PM1** (draft lengkap, bukan outline) — Mulai outline proposal (struktur PRD §15.3) — jangan tunggu model final; latar belakang + metodologi dataset sudah bisa ditulis. **Verifikasi angka statistik §2 (Kemenkop UKM, Bappenas) ke sumber primer**
 
 **DoD M3 (5 Agustus):** FE terintegrasi penuh; keputusan model (lolos kriteria / jalur eskalasi) tercatat; outline proposal ada.
 **Jika meleset:** ML boleh lanjut iterasi sampai 12 Agu, tapi BE8/FE3 tidak boleh menunggu — pakai checkpoint apa adanya.
@@ -104,7 +104,7 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 
 - [ ] **PM2** — README final: setup `docker compose up` langkah demi langkah, struktur repo, cara reproduce fine-tuning, sitasi FreshRetailNet-50K
 - [ ] **T3** — **Reproducibility test oleh orang yang TIDAK menulis kodenya**: clone bersih di mesin lain → ikuti README kata per kata → aplikasi jalan. Ulangi sampai lulus tanpa bantuan lisan
-- [ ] **PM3** — Draft lengkap proposal (≤ 20 halaman): gaya iteratif-reflektif (alternatif yang ditolak + alasan), bagian Business Value & Governance (bonus 3,5%), tabel evaluasi model, daftar pustaka
+- [~] **PM3** — draft lengkap ada di `PROPOSAL.md` (~8 hal, batas 20). Sisa: isi placeholder, verifikasi statistik §2, ekspor PDF — Draft lengkap proposal (≤ 20 halaman): gaya iteratif-reflektif (alternatif yang ditolak + alasan), bagian Business Value & Governance (bonus 3,5%), tabel evaluasi model, daftar pustaka
 - [ ] **PM4** — **Video proof of work** (≤ 7 menit, unlisted): tulis checklist adegan (compose up → upload demo → hasil → demo kasus error) → **latihan dry-run sampai lancar** → rekam double screen (terminal + aplikasi + timestamp) sekali jalan, tanpa cut, fast-forward boleh. Judul: `COMPFEST 18 AIC: PROOF OF WORK - [Nama Tim] - [Nama Proyek]`
 - [ ] **PM5** — **Video promosi** (≤ 5 menit, public, 720p+, MP4): naskah masalah (angka §2) → proses perancangan → demo → dampak; boleh diedit bebas. Judul: `COMPFEST 18 AIC: [Nama Tim] - [Nama Proyek]`
 
