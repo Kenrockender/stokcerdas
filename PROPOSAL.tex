@@ -1,0 +1,775 @@
+% ============================================================
+%  PROPOSAL PENYISIHAN — AI INNOVATION CHALLENGE COMPFEST 18
+%  Tim sunib — StokCerdas
+%
+%  Desain: template "Clean Corporate — Top Band Minimal"
+%  STRUKTUR BAB: mengikuti Ketentuan Deliverables rulebook AIC
+%  (Latar Belakang / Tujuan & Manfaat / Metodologi / Kesimpulan),
+%  BUKAN struktur bawaan template — lihat catatan di README repo.
+%
+%  Kompilasi : pdflatex PROPOSAL.tex  (jalankan 2x; TikZ cover butuh 2 pass)
+%  Online    : Overleaf, compiler = pdfLaTeX
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- PAKET ----------
+\usepackage[a4paper, left=25mm, right=25mm, top=22mm, bottom=22mm,
+            headheight=30pt, headsep=6mm, footskip=10mm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage[scaled=0.95]{helvet}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\familydefault}{\sfdefault}
+
+% ---------- PALET WARNA ----------
+\definecolor{navy}{HTML}{0C447C}
+\definecolor{midblue}{HTML}{185FA5}
+\definecolor{lightblue}{HTML}{85B7EB}
+\definecolor{tint}{HTML}{E6F1FB}
+\definecolor{bodytext}{HTML}{333333}
+\definecolor{graytext}{HTML}{6E6E6E}
+\definecolor{skytext}{HTML}{A9CCF0}
+\definecolor{palesky}{HTML}{B8D4F0}
+\definecolor{warnbg}{HTML}{FFF4E5}
+\definecolor{warnframe}{HTML}{B45309}
+
+% ---------- DATA PROYEK ----------
+\newcommand{\NamaKompetisi}{AI Innovation Challenge --- COMPFEST 18}
+\newcommand{\NamaProyek}{StokCerdas}
+\newcommand{\JudulProposal}{Stok pas,\\untung maksimal.}
+\newcommand{\OneLiner}{Rekomendasi pengadaan stok berbasis forecasting AI untuk UMKM retail --- menjawab ``kulak apa, berapa?'' dengan alasan yang bisa dibaca pemilik warung.}
+\newcommand{\NamaTim}{sunib}
+\newcommand{\AnggotaTim}{Azarya Marcello \,\textbullet\, Jonathan Andrew \,\textbullet\, Kenneth Gunawan}
+\newcommand{\TanggalProposal}{Agustus 2026}
+
+% ---------- PENGATURAN DASAR ----------
+\color{bodytext}
+\onehalfspacing
+\setlength{\parskip}{4pt}
+\setlist[itemize]{itemsep=2pt, topsep=2pt, leftmargin=5mm,
+                  label=\textcolor{lightblue}{\textbullet}}
+\setlist[enumerate]{itemsep=2pt, topsep=2pt, leftmargin=6mm}
+\renewcommand{\arraystretch}{1.35}
+\hypersetup{pdftitle={\NamaProyek\ --- Proposal AIC COMPFEST 18}, pdfauthor={\NamaTim}}
+
+% ---------- HEADING ----------
+\setcounter{secnumdepth}{0}
+\titleformat{\section}
+  {\color{navy}\bfseries\fontsize{20pt}{24pt}\selectfont}{}{0pt}
+  {{\color{lightblue}\ttfamily//}\hspace{6pt}}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\titleformat{\subsection}
+  {\color{midblue}\bfseries\fontsize{13pt}{17pt}\selectfont}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+\titleformat{\subsubsection}
+  {\color{midblue}\bfseries\fontsize{11pt}{14pt}\selectfont}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{2pt}
+
+% ---------- HEADER & FOOTER ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[C]{%
+  \setlength{\fboxsep}{0pt}%
+  \parbox{\textwidth}{%
+    \colorbox{tint}{\parbox[c][8mm][c]{\textwidth}{%
+      \hspace*{4mm}{\footnotesize\bfseries\color{navy}\NamaProyek}%
+      \hfill{\footnotesize\color{navy}\NamaKompetisi}\hspace*{4mm}}}\par
+    \nointerlineskip
+    {\color{navy}\rule{\textwidth}{1.5pt}}}%
+}
+\fancyfoot[C]{\ttfamily\footnotesize\color{graytext}\thepage}
+
+% ---------- BOX ----------
+\newtcolorbox{highlightbox}[1][]{%
+  colback=tint, colframe=navy,
+  boxrule=0pt, leftrule=2pt, arc=0pt,
+  left=9pt, right=9pt, top=8pt, bottom=8pt,
+  before skip=10pt, after skip=10pt, #1}
+
+% Box untuk pengakuan keterbatasan / catatan kejujuran
+\newtcolorbox{jujurbox}[1][]{%
+  colback=warnbg, colframe=warnframe,
+  boxrule=0pt, leftrule=2pt, arc=0pt,
+  left=9pt, right=9pt, top=8pt, bottom=8pt,
+  before skip=10pt, after skip=10pt, #1}
+
+\newcommand{\thead}[1]{{\color{white}\bfseries #1}}
+
+% ---------- COVER ----------
+\newcommand{\CoverPage}{%
+\begin{titlepage}
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[navy] (current page.north west) rectangle (current page.south east);
+    \draw[lightblue, opacity=0.12, line width=0.4pt, step=50mm]
+      (current page.north west) grid (current page.south east);
+    \begin{scope}[shift={([xshift=187mm, yshift=-127mm]current page.north west)}]
+      \draw[lightblue, opacity=0.30, line width=0.4pt] (0,0) circle [radius=49mm];
+      \draw[lightblue, opacity=0.30, line width=0.4pt] (-64mm,0) -- (64mm,0);
+      \draw[lightblue, opacity=0.30, line width=0.4pt] (0,-64mm) -- (0,64mm);
+      \fill[lightblue] (0,0) circle [radius=1.1mm];
+    \end{scope}
+    \draw[lightblue, opacity=0.50, dashed, line width=0.4pt]
+      ([xshift=13mm, yshift=-13mm]current page.north west) rectangle
+      ([xshift=-13mm, yshift=13mm]current page.south east);
+    \node[text=lightblue, font=\small] at ([xshift=11mm, yshift=-11mm]current page.north west) {+};
+    \node[text=lightblue, font=\small] at ([xshift=-11mm, yshift=-11mm]current page.north east) {+};
+    \node[text=lightblue, font=\small] at ([xshift=11mm, yshift=11mm]current page.south west) {+};
+    \node[text=lightblue, font=\small] at ([xshift=-11mm, yshift=11mm]current page.south east) {+};
+    \node[anchor=north west, text=lightblue, font=\small\bfseries] (kompetisi)
+      at ([xshift=24mm, yshift=-24mm]current page.north west)
+      {\MakeUppercase{\NamaKompetisi}};
+    \node[anchor=north west, text=palesky, font=\ttfamily\scriptsize]
+      at ([yshift=-2.5mm]kompetisi.south west)
+      {BABAK PENYISIHAN / SMART COMMERCE};
+    % Blok kanan atas: ringkasan angka kunci (menggantikan placeholder logo)
+    \node[anchor=north east, align=right, text=palesky, font=\ttfamily\scriptsize] (ki)
+      at ([xshift=-24mm, yshift=-24mm]current page.north east)
+      {\color{lightblue}DATA\\[1pt]\color{white}4,5 juta baris riil\\[4pt]
+       \color{lightblue}MODEL\\[1pt]\color{white}Chronos-T5-mini fine-tuned\\[4pt]
+       \color{lightblue}LATENSI (CPU)\\[1pt]\color{white}0,8 detik};
+    \node[anchor=north west, text=lightblue, font=\ttfamily\small] (kicker)
+      at ([xshift=24mm, yshift=-118mm]current page.north west) {// PROPOSAL};
+    \node[anchor=north west, text=white, text width=162mm, align=left,
+          font=\fontsize{48pt}{54pt}\selectfont\bfseries] (judul)
+      at ([yshift=-4mm]kicker.south west) {\JudulProposal};
+    \fill[lightblue] ([yshift=-8mm]judul.south west) rectangle ++(20mm, 1.5mm);
+    \node[anchor=north west, text=skytext, text width=146mm, align=left,
+          font=\large] at ([yshift=-14mm]judul.south west) {\OneLiner};
+    \draw[lightblue, opacity=0.50, line width=0.4pt]
+      ([xshift=24mm, yshift=41mm]current page.south west) --
+      ([xshift=-24mm, yshift=41mm]current page.south east);
+    \node[anchor=north west, align=left, text width=36mm]
+      at ([xshift=24mm, yshift=38mm]current page.south west)
+      {{\ttfamily\tiny\color{lightblue}TIM}\\[2.5pt]{\color{white}\bfseries\small \NamaTim}};
+    \node[anchor=north west, align=left, text width=60mm]
+      at ([xshift=64mm, yshift=38mm]current page.south west)
+      {{\ttfamily\tiny\color{lightblue}ANGGOTA}\\[2.5pt]{\color{palesky}\footnotesize \AnggotaTim}};
+    \node[anchor=north west, align=left, text width=34mm]
+      at ([xshift=128mm, yshift=38mm]current page.south west)
+      {{\ttfamily\tiny\color{lightblue}TANGGAL}\\[2.5pt]{\color{palesky}\footnotesize \TanggalProposal}};
+    \node[anchor=north east, draw=lightblue, line width=0.4pt, align=center,
+          inner xsep=3mm, inner ysep=2mm]
+      at ([xshift=-24mm, yshift=38mm]current page.south east)
+      {{\ttfamily\tiny\color{lightblue}INOVASI}\\[1.5pt]{\ttfamily\small\color{white}\NamaProyek}};
+  \end{tikzpicture}
+\end{titlepage}}
+
+% ============================================================
+\begin{document}
+\CoverPage
+
+% ------------------------------------------------------------
+\section{Ringkasan Eksekutif}
+
+StokCerdas menjawab satu pertanyaan yang dihadapi pemilik toko kelontong setiap minggu: \textbf{``barang apa yang harus saya kulak, berapa banyak?''} Sistem ini menerima riwayat penjualan berupa berkas CSV, meramalkan permintaan tiap produk untuk 7 hari ke depan memakai model \emph{time-series foundation} yang kami \emph{fine-tune} sendiri, lalu membandingkan ramalan itu dengan stok dan sisa umur simpan melalui \emph{rule engine} deterministik. Keluarannya bukan angka mentah, melainkan kalimat yang bisa langsung ditindaklanjuti:
+
+\begin{highlightbox}
+\emph{``Kurangi order 52 unit --- stok saat ini (90) melebihi proyeksi permintaan 4 hari (33 unit) plus stok pengaman (7 unit). Sisa umur simpan 4 hari --- kelebihan stok berisiko kadaluarsa sebelum terjual.''}
+\end{highlightbox}
+
+Tiga hal yang kami klaim, semuanya terukur dan dapat direproduksi:
+
+\begin{enumerate}
+  \item \textbf{Model dilatih di atas data ritel perishable nyata}, bukan asumsi --- 4,5 juta baris FreshRetailNet-50K, lengkap dengan anotasi \emph{stockout} per jam yang kami pakai untuk mengoreksi \emph{censored demand}.
+  \item \textbf{Produk berjalan penuh secara lokal}: \texttt{docker compose up} $\rightarrow$ unggah CSV $\rightarrow$ rekomendasi dalam \textbf{0,8 detik} (12 SKU) hingga \textbf{7,9 detik} (184 SKU) di CPU, \textbf{tanpa memerlukan internet}.
+  \item \textbf{Kami melaporkan keunggulan model apa adanya}: Chronos-T5-mini hasil \emph{fine-tuning} menang tipis atas baseline \emph{moving average} (WAPE 0,512 vs 0,517), kalah pada MASE, dan sebagian besar kemampuannya berasal dari bobot \emph{pretrained}. Nilai terbesarnya ada di SKU lambat --- persis di titik intuisi pemilik toko paling sering meleset.
+\end{enumerate}
+
+Bagian yang menurut kami paling layak dinilai bukan angka akhirnya, melainkan bab \textbf{Proses Iteratif}: empat keputusan yang kami revisi setelah data membuktikan kami keliru --- termasuk dua \emph{bug} yang hanya muncul saat pipeline dijalankan di data sungguhan, dan satu metrik buatan kami sendiri yang ternyata menyesatkan.
+
+\newpage
+
+% ------------------------------------------------------------
+\section{Latar Belakang}
+
+\subsection{Masalah}
+
+Pengadaan stok di UMKM retail hampir seluruhnya berbasis intuisi. Pemilik toko memutuskan kulakan dari ingatan dan kebiasaan, tanpa alat bantu peramalan. Akibatnya dua kesalahan berulang:
+
+\begin{itemize}
+  \item \textbf{Overstock} --- modal terkunci di barang yang tidak laku; untuk produk berumur simpan pendek (sayur, roti, susu), ini langsung berubah menjadi kerugian total saat barang rusak.
+  \item \textbf{Understock} --- kehilangan penjualan yang sebenarnya ada permintaannya, dan lebih buruk lagi: kehilangan pelanggan yang pindah ke toko sebelah.
+\end{itemize}
+
+Keduanya tidak terlihat di pembukuan sebagai ``kerugian''. Barang busuk dicatat sebagai biaya wajar; penjualan yang hilang tidak tercatat sama sekali. Inilah yang membuat masalah ini bertahan --- \textbf{ia tidak terukur oleh pelakunya}.
+
+\subsection{Skala Masalah}
+
+\textbf{Sisi pelaku.} Indonesia memiliki \textbf{65,5 juta UMKM} --- 99\% dari seluruh unit usaha. Sektor ini menyumbang \textbf{61,97\% PDB} (setara Rp9.580 triliun) dan menyerap \textbf{97\% tenaga kerja} nasional (Kementerian Koperasi dan UKM). Setiap perbaikan kecil pada keputusan operasional di sini terkalikan puluhan juta kali.
+
+\textbf{Sisi pemborosan.} Kajian \emph{Food Loss and Waste} Bappenas (2021) menemukan Indonesia membuang \textbf{23--48 juta ton makanan per tahun} (115--184 kg per kapita), dengan kerugian ekonomi \textbf{Rp213--551 triliun per tahun} --- setara \textbf{4--5\% PDB}. Volume itu cukup untuk memberi makan 61--125 juta orang, yakni 29--47\% populasi Indonesia.
+
+Kedua angka itu bertemu tepat di titik yang kami sasar. Sebagian \emph{food waste} terjadi di tahap distribusi dan ritel --- barang yang terlanjur dikulak lalu rusak sebelum terjual. Bagi pemilik warung, tiap kilogram sayur busuk adalah modal yang menguap; secara nasional, akumulasinya masuk hitungan triliunan.
+
+\begin{jujurbox}
+{\color{warnframe}\bfseries Catatan kejujuran}\par
+Kami \textbf{tidak} mengklaim seluruh Rp213--551 triliun itu dapat diatasi produk ini. Porsi \emph{food waste} di tingkat ritel hanya sebagian dari total (terbesar justru di tahap konsumsi rumah tangga). Angka itu kami pakai untuk menunjukkan \textbf{skala masalah}, bukan sebagai ukuran pasar kami.
+\end{jujurbox}
+
+\subsection{Kondisi Saat Ini}
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{45mm} p{105mm}}
+  \rowcolor{navy}
+  \thead{Solusi yang ada} & \thead{Kenapa tidak terpakai di warung} \\
+  ERP retail (SAP, Oracle) & Harga dan kompleksitas di luar jangkauan; butuh tim IT \\
+  Modul forecasting di POS modern & Menampilkan grafik dan angka, bukan \textbf{keputusan}; pemilik tetap harus menafsirkan sendiri \\
+  Spreadsheet manual & Tidak menangkap musiman, tidak menghitung risiko kadaluarsa \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Celah yang kami isi: \textbf{lapisan rekomendasi yang actionable dan beralasan}, dengan bahasa yang dimengerti orang yang tidak pernah belajar statistik.
+
+% ------------------------------------------------------------
+\section{Tujuan dan Manfaat Pengembangan}
+
+\subsection{Tujuan}
+
+\begin{enumerate}
+  \item Menghasilkan rekomendasi pengadaan \textbf{per SKU} yang menyatakan aksi (tambah / kurangi / tahan), jumlah unit, dan \textbf{alasannya} dalam bahasa natural.
+  \item Memasukkan \textbf{risiko kadaluarsa} sebagai bagian dari keputusan --- bukan sekadar meramal permintaan.
+  \item Membuktikan model \textbf{benar-benar di-fine-tune} di atas data sendiri (Ketentuan Khusus \#10), dengan bukti kuantitatif bahwa \emph{fine-tuning} memberi nilai tambah.
+  \item Menjaga sistem \textbf{reproducible}: \texttt{docker compose up} dari clone bersih, tanpa langkah manual.
+\end{enumerate}
+
+\subsection{Manfaat}
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{38mm} p{112mm}}
+  \rowcolor{navy}
+  \thead{Pihak} & \thead{Manfaat} \\
+  Pemilik UMKM & Modal tidak terkunci di barang salah; berkurangnya barang busuk; keputusan kulakan punya dasar \\
+  Konsumen & Barang yang dicari lebih sering tersedia dan lebih segar \\
+  Ekonomi \& lingkungan & Berkurangnya \emph{food waste} di titik ritel \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Batasan Ruang Lingkup (Disengaja)}
+
+Sesuai batasan MVP rulebook, kami \textbf{sengaja tidak} membangun: dashboard analitik lanjutan, autentikasi multi-user, halaman riwayat, \emph{background job}, \emph{auto-tuning}, maupun \emph{deploy} cloud. Ini keputusan sadar agar seluruh usaha terpusat pada inti: \textbf{satu input, satu output yang bermutu}.
+
+% ------------------------------------------------------------
+\section{Metodologi}
+
+\subsection{Alur Memperoleh Dataset}
+
+Kami butuh data yang memenuhi tiga syarat sekaligus: (a) ritel nyata, (b) produk perishable, (c) ada sinyal kehabisan stok. Syarat (c) krusial dan jarang ada --- tanpanya, angka penjualan pada hari stok habis akan disangka ``permintaan rendah'', padahal permintaannya tidak pernah terlihat.
+
+\subsubsection{Dataset Utama --- FreshRetailNet-50K}
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{34mm} p{116mm}}
+  \rowcolor{navy}
+  \thead{Properti} & \thead{Nilai} \\
+  Volume & 4,5 juta baris (train) + 350 ribu (eval) \\
+  Cakupan & 898 toko, 18 kota, 863 SKU perishable, 90 hari \\
+  Granularitas & \textbf{harian} (satu baris = satu toko-produk-hari) \\
+  Sinyal kunci & \texttt{hours\_stock\_status} --- status stockout \textbf{per jam} dalam tiap hari \\
+  Lisensi & CC BY 4.0 --- komersial \& derivative diizinkan; sudah dipseudonimkan (tanpa PII) \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Verifikasi skema, bukan asumsi.} Rencana awal kami menyebut data ini ``hourly, perlu diagregasi ke harian''. Setelah membaca \emph{dataset card} dan paper pendukung, ternyata \textbf{data sudah harian}; array 24 elemen adalah rincian \emph{di dalam} satu baris harian. Dokumen perencanaan kami koreksi sebelum satu baris kode preprocessing ditulis.
+
+\subsubsection{Dataset Acuan Kedua --- Retail Store Inventory Forecasting Dataset}
+
+Dataset utama tidak punya kolom stok, sehingga kami memerlukan acuan angka stok yang wajar. Untuk itu dipakai dataset inventory publik dari Kaggle yang memiliki kolom \texttt{Inventory Level} eksplisit. Hasil pemakaiannya ternyata jauh lebih terbatas dari rencana --- dibahas terbuka pada bab Proses Iteratif.
+
+\subsection{Alur Preprocessing: Memulihkan Permintaan yang Tersensor}
+
+Inti ilmiah dataset ini adalah \emph{censored demand}: penjualan saat stok habis \textbf{bukan} permintaan sebenarnya. Melatih model langsung di \texttt{sale\_amount} mentah akan membuatnya sistematis meremehkan permintaan justru pada SKU yang paling sering kehabisan stok --- SKU yang paling butuh dibantu.
+
+\subsubsection{Langkah 1 --- Membuktikan Arah Encoding Stockout}
+
+\emph{Dataset card} menyebut \texttt{hours\_stock\_status} sebagai ``hourly out-of-stock status'' tanpa menjelaskan nilai \texttt{1} berarti apa. Alih-alih menebak, kami memakai kolom lain sebagai kunci jawaban: \texttt{stock\_hour6\_22\_cnt}, yang didefinisikan eksplisit sebagai \emph{jumlah jam out-of-stock antara 06.00--22.00}. Dengan mencocokkan hitungan bit di jendela itu:
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{75mm} p{40mm}}
+  \rowcolor{navy}
+  \thead{Hipotesis} & \thead{Kecocokan} \\
+  bit 1 = stockout & \textbf{100,0\%} \\
+  bit 0 = stockout & 2,84\% \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Dikonfirmasi silang: rata-rata penjualan saat bit = 1 adalah 0,005 versus 0,055 saat bit = 0 --- \textbf{11$\times$ lebih rendah}, konsisten dengan kondisi kehabisan stok. Pipeline kami \textbf{menolak berjalan} bila kecocokan ini turun di bawah 99\%, agar perubahan diam-diam di sumber tidak lolos menjadi data rusak.
+
+\subsubsection{Langkah 2 --- Koreksi Proporsional}
+
+\begin{itemize}
+  \item Stockout $\geq$ 12 dari 16 jam buka $\rightarrow$ baris \textbf{dibuang} (censoring terlalu berat untuk dikoreksi andal).
+  \item Stockout 1--11 jam $\rightarrow$ permintaan dikoreksi naik proporsional terhadap jam yang tersedia.
+  \item Tanpa stockout $\rightarrow$ tidak diubah.
+\end{itemize}
+
+\begin{jujurbox}
+{\color{warnframe}\bfseries Keterbatasan yang kami akui}\par
+Koreksi ini mengasumsikan laju permintaan konstan sepanjang jam buka. Asumsi itu naif --- data menunjukkan penjualan tidak rata sepanjang hari. Kami memilihnya karena transparan dan bisa diaudit; metode yang lebih benar (\emph{Expectation-Maximization} atau \emph{survival analysis}) kami catat sebagai pekerjaan lanjutan.
+\end{jujurbox}
+
+\subsubsection{Langkah 3 --- Sintesis Atribut yang Tidak Ada di Sumber}
+
+Dataset tidak punya \texttt{stok\_saat\_ini} maupun \texttt{sisa\_umur\_simpan\_hari}, dan \textbf{tidak punya nama produk maupun nama kategori} (hanya ID numerik). Ketiganya kami turunkan dari sinyal yang ada, bukan dikarang acak:
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{38mm} p{112mm}}
+  \rowcolor{navy}
+  \thead{Atribut} & \thead{Cara diturunkan} \\
+  \texttt{sisa\_umur\_} \texttt{simpan\_hari} & Skor perishability per kategori = volatilitas penjualan + frekuensi stockout, di-rank menjadi persentil $\rightarrow$ tier 1--3 / 4--7 / 8--21 hari / non-perishable \\
+  \texttt{stok\_saat\_ini} & Rata-rata permintaan 7 hari terakhir $\times$ \emph{days-of-cover}, dengan days-of-cover bergantung pada frekuensi stockout historis SKU \\
+  \texttt{nama\_produk} & Label dari ID kategori (\texttt{Produk 4-28-142}) --- \textbf{sengaja tidak dikarang} menjadi nama Indonesia agar tidak terkesan data asli \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Alur Pengembangan Model}
+
+Kami menempuh tiga tahap berurutan; masing-masing harus mengalahkan tahap sebelumnya untuk dilanjutkan.
+
+\textbf{Tahap 1 --- Baseline.} Sebelum menyentuh AI, kami mengukur dua metode naif: \emph{moving average} 7 hari (ma7) dan \emph{same-day-last-week} (snaive7). Ini bukan formalitas --- tanpa baseline, angka model apa pun tidak bermakna.
+
+\textbf{Tahap 2 --- Zero-shot.} Chronos-T5-mini (Amazon, 20 juta parameter) tanpa pelatihan apa pun, untuk memisahkan ``kemampuan bawaan model pretrained'' dari ``kontribusi fine-tuning kami''. Tanpa pembanding ini, seluruh keunggulan model bisa diklaim sebagai hasil kerja tim padahal bukan.
+
+\textbf{Tahap 3 --- Fine-tuning.}
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{30mm} p{44mm} p{68mm}}
+  \rowcolor{navy}
+  \thead{Parameter} & \thead{Nilai} & \thead{Alasan} \\
+  Data & 100 toko $\rightarrow$ 3.093 deret $\rightarrow$ $\sim$30 ribu jendela & Jendela geser (64 hari $\rightarrow$ 7 hari) sebagai augmentasi \\
+  Horizon & \textbf{7} (bukan 64 bawaan Chronos) & Fine-tune diarahkan ke horizon yang benar-benar dipakai produk \\
+  Konfigurasi & lr 1e-4, 3 epoch, $\sim$3.600 step, batch 32 & Hasil sapuan hyperparameter \\
+  Waktu latih & $\sim$4 menit, GPU laptop tunggal & Tidak butuh GPU credit panitia maupun cloud \\
+  Anti-kebocoran & 7 hari terakhir tiap deret \textbf{dipotong} dari data latih & Jendela itu persis yang dipakai evaluasi \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Mengapa loop training sendiri, bukan skrip resmi Chronos?} Skrip resmi mewajibkan konversi ke format Arrow GluonTS, berkas config YAML, dependensi tambahan, dan berada di luar paket pip (repo harus di-clone). Loop kami memakai API tokenizer publik yang sama persis, tetapi cukup satu berkas, tanpa dependensi ekstra, dan \textbf{bisa dibaca juri langsung di repo ini}.
+
+\subsection{Rule Engine: Tempat Ramalan Menjadi Keputusan}
+
+Model hanya menghasilkan angka. Yang mengubahnya menjadi saran adalah \emph{rule engine} deterministik --- \textbf{terpisah tegas dari model}, murni Python, tanpa jaringan saraf, sehingga bisa diaudit baris demi baris.
+
+Notasi: $F$ = ramalan permintaan harian, $S$ = stok saat ini, $L$ = sisa umur simpan, $H$ = horizon (7 hari).
+
+\begin{highlightbox}
+\ttfamily\small
+Horizon efektif~~~~: L' = min(H, L)\\
+Permintaan efektif~: F\_eff = F $\times$ L'\\
+Stok pengaman~~~~~~: B = z $\times$ $\sigma_e$~~~(z = 1,28 $\approx$ service level 90\%)\\[4pt]
+S $<$ F\_eff $-$ B~~~~$\rightarrow$~Tambah order~~X = $\lceil$F\_eff $-$ S + B$\rceil$\\
+S $>$ F\_eff + B~~~~$\rightarrow$~Kurangi order~X = $\lceil$S $-$ F\_eff $-$ B$\rceil$\\
+$|$S $-$ F\_eff$| \leq$ B~~$\rightarrow$~Stok aman
+\end{highlightbox}
+
+Baris \texttt{L' = min(H, L)} adalah gagasan inti produk: untuk roti bersisa umur 4 hari, yang relevan bukan permintaan 7 hari, melainkan \textbf{berapa yang realistis terjual sebelum barangnya rusak}. Di situlah lahir rekomendasi ``kurangi order --- risiko kadaluarsa'' yang tidak dihasilkan tool forecasting generik.
+
+$\sigma_e$ (deviasi error ramalan) diambil dari lebar interval prediksi model --- jadi \textbf{model tidak hanya memberi titik ramalan, tapi juga ketidakpastiannya}, dan ketidakpastian itu langsung menentukan besar stok pengaman. SKU yang sulit diramal otomatis mendapat buffer lebih tebal.
+
+Keluaran diterjemahkan ke kalimat lewat \textbf{template}, bukan LLM generatif --- agar setiap kalimat bisa ditelusuri ke angka pembentuknya, dan tidak ada risiko halusinasi pada saran yang menyangkut uang orang.
+
+\subsection{Alur Integrasi Model ke Environment Kode}
+
+\begin{center}
+\begin{tikzpicture}[
+    font=\footnotesize,
+    kotak/.style={draw=navy, fill=white, line width=0.7pt, rounded corners=1pt,
+                  align=center, inner sep=4pt},
+    modul/.style={draw=midblue, fill=tint, line width=0.5pt, align=left,
+                  inner sep=3.5pt, text width=44mm, font=\scriptsize\ttfamily},
+    panah/.style={-latex, draw=navy, line width=0.7pt},
+    lbl/.style={font=\scriptsize\ttfamily, text=graytext}
+  ]
+  % Frontend
+  \node[kotak, text width=27mm, minimum height=20mm] (fe)
+    {\textbf{Frontend}\\{\scriptsize Next.js}\\[2pt]{\scriptsize\itshape 1 halaman:}\\{\scriptsize\itshape unggah $\rightarrow$ hasil}};
+
+  % Backend container
+  \node[draw=navy, line width=1pt, fill=white, rounded corners=2pt,
+        minimum width=54mm, minimum height=46mm, anchor=west] (be)
+    at ([xshift=34mm]fe.east) {};
+  \node[anchor=north, font=\small\bfseries, text=navy] at ([yshift=-2mm]be.north) {Backend (FastAPI)};
+
+  \node[modul, anchor=north] (val) at ([yshift=-8mm]be.north) {validation.py\\{\tiny kontrak \& validasi CSV}};
+  \node[modul, anchor=north] (fc)  at ([yshift=-2.5mm]val.south) {forecasting.py\\{\tiny interface Forecaster}};
+  \node[modul, anchor=north] (re)  at ([yshift=-2.5mm]fc.south)  {rule\_engine.py\\{\tiny business logic deterministik}};
+
+  \draw[panah] (val) -- (fc);
+  \draw[panah] (fc) -- (re);
+
+  % Panah FE <-> BE
+  \draw[panah] ([yshift=3mm]fe.east) -- node[above, lbl]{HTTP} node[below, lbl]{multipart} ([yshift=3mm]be.west);
+  \draw[panah] ([yshift=-3mm]be.west) -- node[below, lbl]{JSON} ([yshift=-3mm]fe.east);
+
+  % Implementasi forecaster
+  \node[kotak, text width=32mm, font=\scriptsize\ttfamily, anchor=west] (naive)
+    at ([xshift=10mm, yshift=4mm]be.east) {NaiveForecaster\\{\tiny\rmfamily baseline}};
+  \node[kotak, text width=32mm, font=\scriptsize\ttfamily, anchor=west, draw=midblue, fill=tint] (chr)
+    at ([xshift=10mm, yshift=-6mm]be.east) {ChronosForecaster\\{\tiny\rmfamily model fine-tuned}};
+  \draw[panah, dashed] (fc.east) -- ++(4mm,0) |- (naive.west);
+  \draw[panah, dashed] (fc.east) -- ++(4mm,0) |- (chr.west);
+
+  % Bobot dari HF
+  \node[kotak, text width=34mm, anchor=north, draw=lightblue] (hf)
+    at ([yshift=-9mm]chr.south) {{\scriptsize HuggingFace Hub}\\{\tiny\ttfamily bobot 79 MB}};
+  \draw[panah, draw=lightblue] (hf.north) -- node[right, lbl, xshift=1mm]{\tiny ditanam saat}
+       node[right, lbl, xshift=1mm, yshift=-3mm]{\tiny \texttt{docker build}} (chr.south);
+
+  % Offline training
+  \node[kotak, text width=34mm, anchor=north, draw=graytext, dashed] (ft)
+    at ([yshift=-8mm]hf.south) {{\scriptsize\ttfamily finetune\_chronos.py}\\{\tiny offline, di luar runtime}};
+  \draw[panah, draw=graytext, dashed] (ft.north) -- (hf.south);
+\end{tikzpicture}
+\end{center}
+
+Lima keputusan integrasi yang menentukan:
+
+\begin{enumerate}
+  \item \textbf{Satu interface, dua implementasi.} \texttt{forecasting.py} mendefinisikan kontrak \texttt{Forecaster}; baseline dan Chronos mengimplementasikannya. Menukar model = mengganti satu variabel environment, \textbf{nol perubahan} di rule engine maupun frontend. Ini yang membuat frontend dan backend bisa dibangun paralel dengan baseline sementara model masih dilatih.
+  \item \textbf{Bobot ditanam saat \texttt{docker build}, bukan diunduh saat start.} Checkpoint (79 MB) terlalu besar untuk git, jadi dititipkan di HuggingFace Hub. Namun mengunduhnya saat container start berarti \textbf{reproducibility bergantung pada jaringan penguji}. Karena itu \texttt{Dockerfile} mengunduhnya saat build dan memanggangnya ke image. Terbukti: container berjalan dengan \texttt{-{}-network none}.
+  \item \textbf{Tidak ada fallback diam-diam.} Bila bobot gagal dimuat, backend \textbf{gagal keras saat startup}. Fallback otomatis ke baseline akan membuat penguji mengira sedang melihat hasil AI padahal moving average --- itu menyesatkan, bukan ketahanan.
+  \item \textbf{UI selalu menyebut forecaster yang dipakai.} Ringkasan hasil memuat keterangan ``Forecast memakai Chronos-T5-mini yang di-fine-tune\ldots'' atau peringatan bila baseline yang aktif.
+  \item \textbf{torch CPU-only di image} ($\sim$250 MB versus $\sim$2,5 GB wheel CUDA) --- penguji tidak punya GPU.
+\end{enumerate}
+
+\subsection{Kontrak Input dan Penanganan Error}
+
+Karena alurnya satu input satu output, \textbf{menangani berkas yang tidak sempurna adalah bagian inti produk}, bukan kasus pinggiran:
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{45mm} p{105mm}}
+  \rowcolor{navy}
+  \thead{Kondisi} & \thead{Perilaku} \\
+  Kolom wajib hilang & Berkas ditolak, pesan menyebut \textbf{kolom mana} \\
+  Format tanggal salah & Berkas ditolak, pesan menyebut \textbf{baris ke berapa} \\
+  Nilai negatif / duplikat & Baris di-skip, jumlahnya dilaporkan di ringkasan \\
+  Riwayat $<$ 14 hari & SKU tetap muncul dengan status ``data belum cukup'' --- \textbf{tidak dihilangkan diam-diam} \\
+  Melebihi 200 SKU / 5 MB & Ditolak dengan pesan yang menyebut batasnya \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Semua pesan berbahasa Indonesia dan langsung ditampilkan apa adanya ke pengguna --- tidak ada \emph{stack trace} yang bocor ke layar.
+
+% ------------------------------------------------------------
+\section{Proses Iteratif}
+
+Bab ini memuat kesalahan kami sendiri. Kami menaruhnya di badan proposal, bukan lampiran, karena inilah bagian paling jujur dari proses pengembangan --- dan tiap kesalahan hanya terbongkar karena kami \textbf{mengukur}, bukan mengasumsikan.
+
+\subsection{Bug Jam Tutup: Koreksi Permintaan Menggelembung hingga 16$\times$}
+
+\textbf{Yang kami tulis semula:} hitung jam stockout dari seluruh 24 jam.
+
+\textbf{Yang data tunjukkan:} bit di luar jam buka (00--05, 22--23) mayoritas bernilai \emph{stockout} --- wajar, toko tutup dan belum restock. Menghitung 24 jam membuat rata-rata jam stockout menjadi \textbf{5,88} (seharusnya \textbf{3,10}), dan \textbf{9,7\% baris} mendapat ``jam buka $\leq$ 0'' lalu ter-\emph{clip} menjadi 1 $\rightarrow$ \textbf{faktor koreksi 16$\times$}. Permintaan digelembungkan besar-besaran, diam-diam.
+
+\textbf{Revisi:} hitungan dibatasi ke jendela jam buka 06--22. Faktor koreksi maksimum turun dari 16$\times$ menjadi \textbf{3,2$\times$}. Dikunci oleh \emph{regression test}.
+
+\textbf{Pelajaran:} bug ini \textbf{tidak mungkin} ketahuan dari data sintetik buatan sendiri --- data sintetik kami menganggap toko buka 24 jam. Hanya data nyata yang punya ``jam tutup''.
+
+\subsection{Skala Penjualan: \texttt{.round()} yang Hampir Menghapus Seluruh Data}
+
+\textbf{Yang kami asumsikan:} \texttt{sale\_amount} adalah hitungan unit.
+
+\textbf{Yang data tunjukkan:} median penjualan harian per SKU hanya \textbf{0,66}, dan nilainya bukan kelipatan 0,1 (0,07 / 0,14 / 0,17). \emph{Dataset card} mengonfirmasi: \emph{``daily sales amount after global normalization (multiplied by a specific coefficient)''}. Membulatkan langsung ke integer sesuai kontrak kami akan mengolapskan hampir seluruh hari menjadi 0 atau 1 --- datanya musnah.
+
+\textbf{Revisi:} karena koefisien sumber bersifat \textbf{global} (satu konstanta), mengalikan ulang dengan konstanta global kami sendiri tidak mengubah struktur relatif apa pun. Dipakai skala $\times$20 (median menjadi $\sim$13--18 unit/hari, wajar untuk warung), dan pembulatan dilakukan \textbf{sekali saja} di ujung pipeline.
+
+\subsection{Dua Kali Tertipu Derau saat Menyetel Learning Rate}
+
+\textbf{Percobaan pertama:} lr 1e-4 $\rightarrow$ WAPE 0,573; lr 3e-5 $\rightarrow$ 0,574; lr 1e-5 $\rightarrow$ 0,565. Kesimpulan: lr 1e-5 terbaik, dan hipotesis ``lr tinggi merusak pengetahuan pretrained'' terbukti.
+
+\textbf{Kesimpulan itu salah.} Chronos-T5 meramal dengan \textbf{menyampel} banyak jalur acak lalu mengambil kuantil --- hasilnya stokastik. Checkpoint \textbf{yang sama} memberi WAPE 0,565 dan 0,577 pada dua run berbeda. Seluruh perbedaan antar-learning-rate berada \textbf{di dalam derau itu}.
+
+\textbf{Revisi:} seed ditetapkan, \texttt{num\_samples} dinaikkan ke 100, lalu \textbf{lantai derau diukur} --- checkpoint sama, 4 seed berbeda menghasilkan WAPE micro 0,512 / 0,512 / 0,513 / 0,514, yakni derau \textbf{$\pm$0,002 ($\pm$0,2\%)}. Dengan angka itu, klaim yang boleh dibuat menjadi tegas:
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{48mm} p{35mm} p{55mm}}
+  \rowcolor{navy}
+  \thead{Perbandingan} & \thead{Selisih} & \thead{Vonis} \\
+  Fine-tuned vs ma7 & 0,005 ($\sim$2,5$\times$ derau) & \textbf{Nyata}, walau kecil \\
+  lr 3e-5 vs lr 1e-4 & 0,000 & \textbf{Tidak diklaim} --- di dalam derau \\
+  lr 5e-6 vs terbaik & 0,023 & Nyata lebih buruk \\
+  3 epoch vs 8 epoch & 0,003 & +0,6\% dengan 2,7$\times$ waktu $\rightarrow$ tidak sepadan \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Pelajaran:} sapuan hyperparameter tanpa mengukur lantai derau tidak bisa dibedakan dari kebetulan. Urutan ``pemenang'' kami berubah setelah derau dikendalikan.
+
+\subsection{Dataset Acuan yang Ternyata Tidak Layak Dipakai}
+
+\textbf{Rencana semula:} pakai dataset inventory Kaggle untuk meng-\emph{anchor} angka \texttt{stok\_saat\_ini}.
+
+\textbf{Yang pengukuran tunjukkan:} days-of-cover per SKU bermedian 2,02 dengan \textbf{standar deviasi hanya 0,051}; setiap kategori --- Groceries, Toys, Electronics, Furniture, Clothing --- mendarat di $\sim$2,00 persis. Keseragaman sesempurna itu mustahil di ritel nyata: \texttt{Inventory Level} di sana jelas \textbf{digenerate dengan aturan tetap} ($\sim$2$\times$ penjualan harian). Sebaran datarnya adalah artefak generator, bukan perilaku ritel.
+
+\textbf{Dan memaksakannya merusak produk.} Saat konstanta di-anchor absolut ke rentang acuan (0,5--3,5 hari), cover selalu di bawah horizon 7 hari $\rightarrow$ \textbf{100\% rekomendasi menjadi ``tambah order'', 0 ``kurangi order''} --- cabang \emph{risiko kadaluarsa}, yang merupakan pembeda utama produk ini, tidak pernah tereksekusi sama sekali.
+
+\textbf{Revisi:} acuan dipakai \textbf{hanya untuk rasio sebaran relatifnya} (p5/median = 0,27; p95/median = 1,75), sedangkan titik tengahnya di-anchor ke \textbf{siklus order persona} (toko kelontong order mingguan $\rightarrow$ 7 hari). Variasi antar-SKU tetap diturunkan dari sinyal stockout \textbf{nyata}. Hasilnya sehat: days-of-cover median 7,8; campuran rekomendasi 43\% aman / 38\% kurangi / 19\% tambah.
+
+\begin{jujurbox}
+{\color{warnframe}\bfseries Yang kami akui terus terang}\par
+Meng-anchor ke siklus order adalah \textbf{pilihan desain, bukan temuan empiris}. Tidak ada dataset yang membuktikan warung Indonesia memegang tepat seminggu stok. Yang bisa kami pertanggungjawabkan adalah alasannya dan transparansinya --- konstanta itu ada di satu tempat dan mudah diganti bila ditemukan sumber yang lebih baik.
+\end{jujurbox}
+
+\subsection{Metrik Kami Sendiri Hampir Menipu Kami}
+
+Kami sempat menyimpulkan model \textbf{``10\% lebih baik dari baseline''}. Angka itu berasal dari rata-rata WAPE per SKU (\emph{macro}). Dengan WAPE \textbf{definisi baku} (\emph{micro}: $\Sigma|e| / \Sigma|y|$, terbobot volume), baseline justru sempat menang.
+
+Penyebabnya terukur: seluruh keunggulan macro datang dari \textbf{10\% SKU bervolume terkecil} --- di situ WAPE ma7 meledak ke 1,321 sementara Chronos 0,765. Padahal SKU-SKU itu hanya \textbf{2,5\% dari volume total}, tetapi macro-average memberinya bobot 10\%, setara SKU besar.
+
+Seandainya klaim itu lolos ke proposal dan juri menghitung ulang dengan WAPE standar, kredibilitas seluruh dokumen ini runtuh. Sekarang harness evaluasi kami \textbf{selalu} melaporkan kedua agregasi berdampingan, dan setiap klaim wajib menyebut agregasi yang dipakai.
+
+% ------------------------------------------------------------
+\section{Hasil dan Keterbatasan}
+
+\subsection{Angka}
+
+Evaluasi: 184 store-SKU, horizon 7 hari, \emph{time-based split} (7 hari terakhir sebagai test), seed 42, \texttt{num\_samples} 100. Split identik untuk semua model.
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{45mm} p{22mm} p{25mm} p{25mm} p{18mm}}
+  \rowcolor{navy}
+  \thead{Model} & \thead{MASE} & \thead{WAPE macro} & \thead{WAPE micro} & \thead{MAE} \\
+  snaive7 & 1,196 & 0,782 & 0,608 & 18,31 \\
+  \textbf{ma7 (baseline)} & \textbf{0,949} & 0,632 & 0,517 & 15,59 \\
+  Chronos zero-shot & 0,973 & 0,569 & 0,520 & 15,66 \\
+  \textbf{Chronos fine-tuned} & 0,964 & \textbf{0,556} & \textbf{0,512} & \textbf{15,44} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Pembacaan jujur:}
+
+\begin{itemize}
+  \item Model fine-tuned \textbf{menang atas baseline} pada WAPE (kedua agregasi) dan MAE --- selisih $\sim$1\%, sekitar 2,5$\times$ lantai derau, jadi \textbf{nyata tetapi kecil}.
+  \item Model \textbf{kalah pada MASE} (0,964 vs 0,949).
+  \item Fine-tuning memberi perbaikan \textbf{konsisten} atas zero-shot (0,520 $\rightarrow$ 0,512). Ini bukti bahwa fine-tuning kami memberi nilai tambah --- tetapi \textbf{sebagian besar kemampuan berasal dari bobot pretrained, bukan dari kerja kami}.
+\end{itemize}
+
+Kami \textbf{tidak} menyebut ini terobosan. Permintaan fresh grocery per store-SKU memang sangat bising: median hanya $\sim$18 unit/hari dengan simpangan baku 41,8. WAPE baseline 0,517 berarti tebakan naif meleset $\sim$52\% dari total unit --- problemnya memang sesulit itu.
+
+\subsection{Di Mana Nilai Model Sebenarnya}
+
+Temuan macro-versus-micro mengungkap hal yang lebih berguna daripada angka agregat:
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{60mm} p{35mm} p{35mm}}
+  \rowcolor{navy}
+  \thead{Segmen} & \thead{WAPE Chronos} & \thead{WAPE ma7} \\
+  10\% SKU bervolume terkecil & \textbf{0,765} & 1,321 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Pada SKU lambat, moving average menjadi tidak stabil --- beberapa hari nol lalu satu lonjakan membuat rata-ratanya melompat. Chronos jauh lebih tenang di sana. Dan \textbf{justru di SKU lambat itulah intuisi pemilik warung paling sering meleset}: barang yang laku tiap hari sudah hafal di luar kepala; barang yang laku dua-tiga hari sekali itulah yang salah kulak.
+
+Ini argumen produk yang lebih jujur dan lebih tahan diperiksa daripada klaim akurasi agregat.
+
+\subsection{Kinerja (Diukur di CPU, Lingkungan Penguji)}
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{55mm} p{35mm} p{35mm}}
+  \rowcolor{navy}
+  \thead{Beban} & \thead{CPU} & \thead{GPU} \\
+  12 SKU (dataset demo) & \textbf{0,8 detik} & 0,1 detik \\
+  184 SKU & \textbf{7,9 detik} & 2,0 detik \\
+  200 SKU (batas atas) & $\sim$8,5 detik & $\sim$2,2 detik \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Kami mengukurnya di CPU karena \textbf{itulah yang dijalankan penguji} --- mengutip kecepatan GPU akan menyesatkan. Dua bug kinerja ditemukan di proses ini: inference dipanggil per-SKU (18,3 detik $\rightarrow$ 7,9 detik setelah \emph{batching}), dan kerja CPU berat dijalankan di dalam \texttt{async def} sehingga membekukan \emph{event loop} (dipindahkan ke threadpool).
+
+\subsection{Keterbatasan yang Kami Akui}
+
+\begin{enumerate}
+  \item \textbf{Domain shift belum diuji.} Model dilatih di data \emph{fresh grocery} Tiongkok. Generalisasi ke toko kelontong Indonesia \textbf{belum terbukti} --- kami tidak punya datanya. Ini keterbatasan terbesar produk ini.
+  \item \textbf{Stok dan umur simpan adalah sintesis}, bukan pengukuran. Diturunkan dari sinyal nyata, tetapi tetap sintesis.
+  \item \textbf{Koreksi censoring naif} (laju permintaan konstan per jam).
+  \item \textbf{Keunggulan atas baseline tipis} ($\sim$1\%).
+  \item \textbf{Skala penjualan arbitrer} --- sumbernya sudah dinormalisasi global oleh penerbitnya.
+  \item \textbf{Belum ada uji dengan pengguna sungguhan.} Kami belum pernah menyodorkan produk ini ke pemilik warung.
+\end{enumerate}
+
+\subsection{Rencana Pengembangan (Babak Final)}
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{25mm} p{125mm}}
+  \rowcolor{navy}
+  \thead{Prioritas} & \thead{Rencana} \\
+  Tinggi & Uji ke data dan pengguna UMKM Indonesia sungguhan --- menutup keterbatasan \#1 dan \#6 \\
+  Tinggi & Koreksi censoring berbasis EM / survival, menggantikan asumsi laju konstan \\
+  Sedang & Lapisan LLM untuk narasi rekomendasi yang lebih luwes (arsitektur sudah disiapkan) \\
+  Sedang & Chronos-Bolt (250$\times$ lebih cepat) bila batas SKU dinaikkan \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+% ------------------------------------------------------------
+\section{Business Value dan Governance}
+
+\subsection{Kelayakan Adopsi}
+
+\textbf{Model bisnis} --- SaaS langganan dengan harga yang masuk akal untuk warung (kisaran puluhan ribu rupiah per bulan), bukan lisensi ERP. Jalur distribusi paling realistis adalah \textbf{kemitraan dengan penyedia POS / kasir digital} --- mereka sudah memegang data penjualan dan kepercayaan pemilik toko; StokCerdas menjadi fitur bernilai tambah, bukan aplikasi lain yang harus dipasang.
+
+\textbf{Hambatan adopsi yang jujur:} UMKM yang benar-benar belum punya catatan digital \textbf{tidak bisa memakai produk ini} --- dan itu porsi terbesar pasar. Kami tidak berpura-pura menjawab seluruh pasar UMKM; target kami spesifik: yang sudah semi-digital.
+
+\textbf{Biaya operasional} rendah: model 20 juta parameter berjalan di CPU, tanpa GPU inference.
+
+\subsection{Governance dan AI yang Bertanggung Jawab}
+
+\begin{center}
+\rowcolors{2}{white}{tint}
+\arrayrulecolor{navy}
+\begin{tabular}{p{32mm} p{118mm}}
+  \rowcolor{navy}
+  \thead{Prinsip} & \thead{Wujud konkret di produk} \\
+  Transparansi & Setiap rekomendasi menyertakan alasan berisi angka pembentuknya. Tidak ada kotak hitam yang menyuruh ``order 84 unit'' tanpa penjelasan \\
+  Kejujuran sumber & UI selalu menyebut forecaster yang dipakai; tiap dataset demo membawa keterangan apakah ia \textbf{data nyata atau ilustrasi}, agar angka buatan tidak disangka hasil pengukuran \\
+  Manusia memutuskan & Footer menyatakan tegas: ``Rekomendasi bersifat estimasi --- keputusan akhir tetap di tangan Anda.'' Sistem menyarankan, tidak memesan otomatis \\
+  Kerendahan hati & \emph{Model card} publik memuat keterbatasan model apa adanya, termasuk bahwa keunggulannya kecil \\
+  Privasi & Dataset sumber sudah dipseudonimkan (tanpa PII). Produk tidak menyimpan data pengguna --- tidak ada database; berkas diproses lalu dilupakan \\
+  Lisensi & FreshRetailNet-50K CC BY 4.0 --- atribusi dicantumkan di README, model card, dan proposal ini \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Risiko yang kami sadari:} rekomendasi yang salah bisa merugikan pemilik toko secara finansial. Mitigasi kami berlapis: stok pengaman yang melebar otomatis pada SKU yang sulit diramal, status ``data belum cukup'' alih-alih menebak, alasan yang selalu ditampilkan agar pengguna bisa menilai sendiri masuk akal atau tidak, dan disclaimer yang tidak disembunyikan.
+
+% ------------------------------------------------------------
+\section{Kesimpulan}
+
+StokCerdas mengubah pertanyaan mingguan pemilik warung --- \emph{``kulak apa, berapa?''} --- menjadi rekomendasi per produk yang beralasan, dengan risiko kadaluarsa ikut diperhitungkan. Sistemnya berjalan penuh secara lokal lewat \texttt{docker compose up} dalam hitungan detik, tanpa internet.
+
+Yang membedakan pendekatan kami bukan angka akurasinya --- \textbf{keunggulan model atas moving average sederhana hanya $\sim$1\%, dan kami mengatakannya terus terang}. Yang kami tawarkan adalah:
+
+\begin{enumerate}
+  \item \textbf{Lapisan keputusan, bukan lapisan grafik.} Horizon efektif \texttt{min(7 hari, sisa umur simpan)} melahirkan rekomendasi ``kurangi order --- risiko kadaluarsa'' yang tidak dihasilkan tool forecasting generik.
+  \item \textbf{Nilai di ekor panjang.} Model unggul jauh pada SKU lambat (WAPE 0,77 vs 1,32) --- persis segmen tempat intuisi pemilik toko paling sering meleset.
+  \item \textbf{Proses yang bisa diperiksa.} Empat keputusan kami revisi karena data membuktikan kami keliru --- dua bug yang hanya muncul di data nyata, satu sapuan hyperparameter yang ternyata mengejar derau, dan satu dataset acuan yang ternyata terlalu sintetik untuk dipakai. Semuanya terdokumentasi lengkap dengan angkanya.
+\end{enumerate}
+
+Kami memilih melaporkan keterbatasan dengan jelas ketimbang membesar-besarkan hasil. Sistem rekomendasi yang menyangkut modal orang lain hanya layak dipercaya kalau pembuatnya jujur tentang apa yang belum diketahuinya --- dan yang paling belum kami ketahui adalah bagaimana model ini bekerja di warung Indonesia sungguhan. Itulah pekerjaan pertama kami di Babak Final.
+
+% ------------------------------------------------------------
+\newpage
+\section{Daftar Pustaka}
+
+\begin{enumerate}[label={[\arabic*]}]
+  \item Wang, Y., Gu, J., Long, L., Li, X., Shen, L., Fu, Z., Zhou, X., \& Jiang, X. (2025). \emph{FreshRetailNet-50K: A Stockout-Annotated Censored Demand Dataset for Latent Demand Recovery and Forecasting in Fresh Retail}. arXiv:2505.16319. \url{https://arxiv.org/abs/2505.16319}
+  \item Dingdong Inc. (2025). \emph{FreshRetailNet-50K Dataset}. HuggingFace. Lisensi CC BY 4.0. \url{https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K}
+  \item Ansari, A. F., dkk. (2024). \emph{Chronos: Learning the Language of Time Series}. arXiv:2403.07815. \url{https://arxiv.org/abs/2403.07815}
+  \item Chauhan, A. \emph{Retail Store Inventory Forecasting Dataset}. Kaggle. \url{https://www.kaggle.com/datasets/anirudhchauhan/retail-store-inventory-forecasting-dataset}
+  \item Hyndman, R. J., \& Koehler, A. B. (2006). \emph{Another look at measures of forecast accuracy}. International Journal of Forecasting, 22(4), 679--688.
+  \item Kementerian Koperasi dan UKM RI. \emph{Kontribusi UMKM terhadap PDB (61,97\%) dan penyerapan tenaga kerja (97\%)}. Diakses 17 Juli 2026. \url{https://linkumkm.id/news/detail/12404/sumbang-61-97-ke-pdb-umkm-serap-97-tenaga-kerja.html}
+  \item Kementerian PPN/Bappenas (2021). \emph{Laporan Kajian Food Loss and Waste di Indonesia --- Pembangunan Rendah Karbon}. \url{https://lcdi-indonesia.id/wp-content/uploads/2021/06/Report-Kajian-FLW-FINAL-4.pdf}
+\end{enumerate}
+
+\textbf{Sitasi dataset (wajib per lisensi CC BY 4.0):}
+
+\begin{highlightbox}
+\ttfamily\scriptsize
+@article\{2025freshretailnet-50k,\\
+~~title=\{FreshRetailNet-50K: A Stockout-Annotated Censored Demand Dataset for\\
+~~~~~~~~~Latent Demand Recovery and Forecasting in Fresh Retail\},\\
+~~author=\{Yangyang Wang, Jiawei Gu, Li Long, Xin Li, Li Shen, Zhouyu Fu,\\
+~~~~~~~~~~Xiangjun Zhou, Xu Jiang\},\\
+~~year=\{2025\}\\
+\}
+\end{highlightbox}
+
+% ------------------------------------------------------------
+\newpage
+\section{Lampiran}
+
+\subsection{Lampiran A --- Tautan}
+
+\begin{itemize}
+  \item \textbf{Repositori kode:} [LINK GITHUB]
+  \item \textbf{Video proof of work:} [LINK YOUTUBE --- UNLISTED]
+  \item \textbf{Video promosi:} [LINK YOUTUBE --- PUBLIC]
+  \item \textbf{Bobot model:} \url{https://huggingface.co/kenrockender/StockCerdasModel}
+\end{itemize}
+
+\subsection{Lampiran B --- Reproduksi Hasil}
+
+Seluruh angka di proposal ini dapat direproduksi dari repositori:
+
+\begin{highlightbox}
+\ttfamily\scriptsize
+\# 1. Menjalankan produk (yang dilakukan penguji)\\
+docker compose up -{}-build~~~~~~~~~~\# -> http://localhost:3000\\[4pt]
+\# 2. Preprocessing data nyata\\
+cd model/training\\
+python preprocessing.py ../data\_work/train.parquet -{}-max-stores 20 \textbackslash\\
+~~~~~~~-{}-max-sku 40 -{}-out ../../data/preprocessed\_real.csv\\[4pt]
+\# 3. Angka baseline\\
+python baseline\_eval.py ../../data/preprocessed\_real.csv\\[4pt]
+\# 4. Kalibrasi dataset acuan\\
+python calibrate\_days\_of\_cover.py ../data\_work/retail\_store\_inventory.csv\\[4pt]
+\# 5. Fine-tuning (butuh GPU, $\sim$4 menit)\\
+python finetune\_chronos.py ../data\_work/train.parquet -{}-max-stores 100 \textbackslash\\
+~~~~~~~-{}-epochs 3 -{}-lr 1e-4\\[4pt]
+\# 6. Evaluasi + lantai derau\\
+python eval\_chronos.py ../../data/preprocessed\_real.csv \textbackslash\\
+~~~~~~~-{}-checkpoint ../checkpoints/chronos-finetuned -{}-seed 42 -{}-num-samples 100
+\end{highlightbox}
+
+\subsection{Lampiran C --- Struktur Repositori}
+
+\begin{highlightbox}
+\ttfamily\scriptsize
+frontend/~~~~~~~~~~~~Next.js --- satu halaman: unggah -> hasil\\
+backend/\\
+~~app/\\
+~~~~validation.py~~~~kontrak \& pembersihan CSV\\
+~~~~forecasting.py~~~interface Forecaster + baseline naive\\
+~~~~chronos\_forecaster.py~~model fine-tuned\\
+~~~~rule\_engine.py~~~business logic deterministik\\
+~~~~config.py~~~~~~~~seluruh parameter statis di satu tempat\\
+~~tests/~~~~~~~~~~~~~26 test\\
+model/training/~~~~~~preprocessing, fine-tuning, evaluasi, kalibrasi\\
+data/demo/~~~~~~~~~~~2 dataset demo (data nyata + ilustrasi)\\
+docker-compose.yml~~~dua service; bobot ditanam saat build
+\end{highlightbox}
+
+\end{document}

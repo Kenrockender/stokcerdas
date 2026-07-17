@@ -24,3 +24,10 @@ data/preprocessed_*.csv
 .pytest_cache/
 build.log
 build2.log
+
+# --- artefak LaTeX (PDF hasil kompilasi tetap di-commit) ---
+*.aux
+*.synctex.gz
+PROPOSAL.log
+PROPOSAL.out
+tex*.log
