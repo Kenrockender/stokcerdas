@@ -23,3 +23,4 @@ model/data_work/
 data/preprocessed_*.csv
 .pytest_cache/
 build.log
+build2.log
