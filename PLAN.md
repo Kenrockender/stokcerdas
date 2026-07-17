@@ -58,7 +58,7 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 - [x] **ML5** — Penanganan censored demand: `preprocessing.py`, **sudah dijalankan di dataset asli**; 2 bug ditemukan & diperbaiki (jendela jam 24h→6-22 yang menyebabkan koreksi 16×; skala penjualan ternormalisasi). Regression test terkunci
 - [x] **ML6** — Sintesis `stok_saat_ini` + `sisa_umur_simpan_hari`; threshold stockout dikalibrasi ke distribusi asli (median split — tebakan absolut 0,15 ternyata menggolongkan 99% SKU "sering stockout"). **Days-of-cover sudah dikalibrasi ke dataset acuan kedua (Kaggle)** via `calibrate_days_of_cover.py` — acuan ternyata sintetik-flat (std 0,051) sehingga hanya rasio sebarannya yang dipakai, titik tengah di-anchor ke siklus order 7 hari (lihat PRD §8.1)
 - [x] **ML7** — Fine-tuning Chronos-T5-mini selesai (`finetune_chronos.py`, loop sendiri tanpa gluonts/arrow). Hasil: WAPE micro 0,512 vs ma7 0,517; MAE 15,44 vs 15,59 — **menang tipis**; MASE 0,964 vs 0,949 **kalah**. Dua jebakan metodologi ditemukan & diperbaiki (macro-vs-micro WAPE membalik kesimpulan; prediksi stokastik membuat 'optimasi' LR mengejar derau). Detail: `model/training/README.md`
-- [ ] **ML8** — Generate **dataset demo** (CSV kecil sesuai kontrak §7.4) → commit ke `data/demo/`
+- [x] **ML8** — Dua dataset demo di `data/demo/`: `demo_freshretail_asli.csv` (12 SKU data nyata, dipilih stratified via `build_demo_dataset.py`) + `demo_toko_kelontong.csv` (ilustrasi). Keduanya membawa catatan asal-usul di UI
 
 ### Track Aplikasi (BE + FE)
 - [x] **BE4** — Parser + validasi CSV lengkap sesuai §7.4: kolom wajib, format tanggal, batas 200 SKU/5 MB, riwayat < 14 hari → status "data belum cukup"; semua error = pesan jelas, bukan 500
@@ -77,8 +77,8 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 
 ## Fase 3 — Iterasi Model + Integrasi FE (30 Juli–5 Agustus) → M3
 
-- [ ] **ML9** — Iterasi fine-tuning sampai **kriteria sukses PRD §9** (MASE < 1, WAPE ≥ 10% lebih baik dari baseline) atau maksimal 3 iterasi besar; catat semua hasil
-- [ ] **ML10** — ⚠️ **Keputusan gerbang (5 Agustus):** jika kriteria belum tercapai → jalankan eskalasi §9 berurutan (hyperparameter → koreksi censored demand → ganti varian model). Yang manapun hasilnya, **checkpoint terbaik dikunci paling lambat 12 Agustus** dan hasil dilaporkan jujur
+- [x] **ML9** — Iterasi fine-tuning sampai **kriteria sukses PRD §9** (MASE < 1, WAPE ≥ 10% lebih baik dari baseline) atau maksimal 3 iterasi besar; catat semua hasil. **SELESAI**: sapuan lr (5e-6/1e-5/3e-5/1e-4) + epoch 3 vs 8, semua seed 42/100 sampel. Kriteria lama dibatalkan (diturunkan dari metrik macro yang menyesatkan)
+- [x] **ML10** — ⚠️ **Keputusan gerbang (5 Agustus):** jika kriteria belum tercapai → jalankan eskalasi §9 berurutan (hyperparameter → koreksi censored demand → ganti varian model). Yang manapun hasilnya, **checkpoint terbaik dikunci paling lambat 12 Agustus** dan hasil dilaporkan jujur. **SELESAI**: lr 1e-4/3 epoch dikunci; menang tipis atas ma7 di WAPE micro (0,512 vs 0,517) & MAE, kalah di MASE — dilaporkan apa adanya
 - [x] **BE8** — Modul inference: load checkpoint dari `model/checkpoints/` saat startup (mount/copy ke image), interface sama dengan baseline supaya swap = ganti config
 - [x] **FE3** — Pilihan dataset demo di UI (fallback bila juri tidak punya file) + polish tampilan + disclaimer singkat limitasi model (mitigasi domain shift, PRD §13)
 - [ ] **PM1** — Mulai outline proposal (struktur PRD §15.3) — jangan tunggu model final; latar belakang + metodologi dataset sudah bisa ditulis. **Verifikasi angka statistik §2 (Kemenkop UKM, Bappenas) ke sumber primer**
@@ -90,7 +90,7 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 
 ## Fase 4 — Swap Model + Feature Freeze (6–12 Agustus) → M4
 
-- [ ] **ML11** — Kunci checkpoint final + evaluasi akhir vs baseline (tabel MASE/WAPE/MAE/RMSE untuk proposal)
+- [x] **ML11** — Checkpoint final dikunci & diunggah ke HF Hub (`kenrockender/StockCerdasModel`, public). Tabel lengkap + lantai derau ada di `model/training/README.md`
 - [x] **BE9** — Swap baseline → checkpoint fine-tuned. Bobot dititipkan di HuggingFace Hub (`kenrockender/StockCerdasModel`) dan **diunduh saat `docker build`** lalu ditanam di image, sehingga `docker compose up` tidak butuh internet. Latensi CPU: 12 SKU **0,8s**, 184 SKU **7,9s** (NFR §11 aman). Dua bug kinerja ditemukan & diperbaiki: inference per-SKU (18,3s → 7,9s setelah batching) dan kerja CPU berat di dalam `async def` yang membekukan event loop
 - [ ] **BE10** — Sapu bersih error handling §7.4 (uji tiap skenario file jelek satu per satu)
 - [ ] **FE4** — Polish final UI; pastikan pesan error BE tampil manusiawi
