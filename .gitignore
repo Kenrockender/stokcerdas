@@ -31,3 +31,6 @@ build2.log
 PROPOSAL.log
 PROPOSAL.out
 tex*.log
+
+# --- log training (sementara, tidak perlu di-track) ---
+model/training/*.log
