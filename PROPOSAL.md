@@ -3,10 +3,10 @@
 **Tim:** sunib
 **Kompetisi:** AI Innovation Challenge — COMPFEST 18
 **Tema:** AI for the Backbone of the Economy — area **Smart Commerce**
-**Repositori:** `[LINK GITHUB]` · **Bobot model:** [kenrockender/StockCerdasModel](https://huggingface.co/kenrockender/StockCerdasModel)
+**Repositori:** [https://github.com/Kenrockender/stokcerdas](https://github.com/Kenrockender/stokcerdas) · **Bobot model:** [kenrockender/StockCerdasModel](https://huggingface.co/kenrockender/StockCerdasModel)
 
 > **Catatan penyuntingan (hapus sebelum ekspor PDF):**
-> 1. Isi `[LINK GITHUB]` (2 tempat) setelah repo publik dibuat.
+> 1. Isi link kedua video di Lampiran A setelah rekaman diunggah.
 > 2. Statistik §2 **sudah diverifikasi** ke sumber primer (17 Juli 2026) — lihat Daftar Pustaka no. 6–7.
 > 3. Pastikan tidak ada identitas institusi di mana pun (aturan keras rulebook) — **termasuk nama tim**.
 > 4. Batas 20 halaman **di luar** cover, daftar pustaka, dan lampiran.
