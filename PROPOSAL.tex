@@ -171,21 +171,21 @@
 % ------------------------------------------------------------
 \section{Ringkasan Eksekutif}
 
-StokCerdas menjawab satu pertanyaan yang dihadapi pemilik toko kelontong setiap minggu: \textbf{``barang apa yang harus saya kulak, berapa banyak?''} Sistem ini menerima riwayat penjualan berupa berkas CSV, meramalkan permintaan tiap produk untuk 7 hari ke depan memakai model \emph{time-series foundation} yang kami \emph{fine-tune} sendiri, lalu membandingkan ramalan itu dengan stok dan sisa umur simpan melalui \emph{rule engine} deterministik. Keluarannya bukan angka mentah, melainkan kalimat yang bisa langsung ditindaklanjuti:
+Setiap minggu pemilik toko kelontong menghadapi pertanyaan yang sama: barang apa yang harus dikulak, dan berapa banyak. StokCerdas menjawabnya. Sistem ini membaca riwayat penjualan dari berkas CSV, meramalkan permintaan tiap produk untuk seminggu ke depan dengan model \emph{time-series foundation} yang kami \emph{fine-tune} sendiri, lalu menimbangnya terhadap stok dan sisa umur simpan lewat \emph{rule engine} deterministik. Yang keluar bukan angka mentah, tapi kalimat yang bisa langsung dikerjakan:
 
 \begin{highlightbox}
-\emph{``Kurangi order 52 unit --- stok saat ini (90) melebihi proyeksi permintaan 4 hari (33 unit) plus stok pengaman (7 unit). Sisa umur simpan 4 hari --- kelebihan stok berisiko kadaluarsa sebelum terjual.''}
+\emph{``Kurangi order 52 unit. Stok saat ini (90) melebihi proyeksi permintaan 4 hari (33 unit) plus stok pengaman (7 unit). Sisa umur simpan tinggal 4 hari, jadi kelebihan stok berisiko kadaluarsa sebelum terjual.''}
 \end{highlightbox}
 
-Tiga hal yang kami klaim, semuanya terukur dan dapat direproduksi:
+Ada tiga hal yang kami klaim. Semuanya terukur dan bisa direproduksi dari repositori.
 
-\begin{enumerate}
-  \item \textbf{Model dilatih di atas data ritel perishable nyata}, bukan asumsi --- 4,5 juta baris FreshRetailNet-50K, lengkap dengan anotasi \emph{stockout} per jam yang kami pakai untuk mengoreksi \emph{censored demand}.
-  \item \textbf{Produk berjalan penuh secara lokal}: \texttt{docker compose up} $\rightarrow$ unggah CSV $\rightarrow$ rekomendasi dalam \textbf{0,8 detik} (12 SKU) hingga \textbf{7,9 detik} (184 SKU) di CPU, \textbf{tanpa memerlukan internet}.
-  \item \textbf{Kami melaporkan keunggulan model apa adanya}: Chronos-T5-mini hasil \emph{fine-tuning} menang tipis atas baseline \emph{moving average} (WAPE 0,512 vs 0,517), kalah pada MASE, dan sebagian besar kemampuannya berasal dari bobot \emph{pretrained}. Nilai terbesarnya ada di SKU lambat --- persis di titik intuisi pemilik toko paling sering meleset.
-\end{enumerate}
+Pertama, model dilatih di atas data ritel perishable yang nyata, bukan asumsi: 4,5 juta baris FreshRetailNet-50K, lengkap dengan anotasi \emph{stockout} per jam yang kami pakai untuk mengoreksi \emph{censored demand}.
 
-Bagian yang menurut kami paling layak dinilai bukan angka akhirnya, melainkan bab \textbf{Proses Iteratif}: empat keputusan yang kami revisi setelah data membuktikan kami keliru --- termasuk dua \emph{bug} yang hanya muncul saat pipeline dijalankan di data sungguhan, dan satu metrik buatan kami sendiri yang ternyata menyesatkan.
+Kedua, produknya berjalan penuh di laptop biasa. Perintah \texttt{docker compose up}, unggah CSV, dan rekomendasi keluar dalam 0,8 detik untuk 12 SKU atau 7,9 detik untuk 184 SKU, semuanya di CPU, tanpa perlu koneksi internet.
+
+Ketiga, kami melaporkan keunggulan model apa adanya. Chronos-T5-mini hasil \emph{fine-tuning} menang tipis atas baseline \emph{moving average} (WAPE 0,512 lawan 0,517), kalah pada MASE, dan sebagian besar kemampuannya sebenarnya berasal dari bobot \emph{pretrained}. Nilai terbesarnya justru ada di SKU yang lakunya lambat, persis di titik intuisi pemilik toko paling sering meleset.
+
+Kalau boleh menunjuk satu bab yang paling layak dibaca, itu bukan bab hasil. Bab \textbf{Proses Iteratif} berisi empat keputusan yang kami revisi setelah data membuktikan kami keliru: dua \emph{bug} yang baru terlihat ketika pipeline dijalankan di data sungguhan, satu sapuan hyperparameter yang ternyata mengejar derau, dan satu metrik buatan kami sendiri yang hampir menipu kami.
 
 \newpage
 
@@ -197,19 +197,19 @@ Bagian yang menurut kami paling layak dinilai bukan angka akhirnya, melainkan ba
 Pengadaan stok di UMKM retail hampir seluruhnya berbasis intuisi. Pemilik toko memutuskan kulakan dari ingatan dan kebiasaan, tanpa alat bantu peramalan. Akibatnya dua kesalahan berulang:
 
 \begin{itemize}
-  \item \textbf{Overstock} --- modal terkunci di barang yang tidak laku; untuk produk berumur simpan pendek (sayur, roti, susu), ini langsung berubah menjadi kerugian total saat barang rusak.
-  \item \textbf{Understock} --- kehilangan penjualan yang sebenarnya ada permintaannya, dan lebih buruk lagi: kehilangan pelanggan yang pindah ke toko sebelah.
+  \item \textbf{Overstock}: modal terkunci di barang yang tidak laku; untuk produk berumur simpan pendek (sayur, roti, susu), ini langsung berubah menjadi kerugian total saat barang rusak.
+  \item \textbf{Understock}: kehilangan penjualan yang sebenarnya ada permintaannya, dan lebih buruk lagi: kehilangan pelanggan yang pindah ke toko sebelah.
 \end{itemize}
 
-Keduanya tidak terlihat di pembukuan sebagai ``kerugian''. Barang busuk dicatat sebagai biaya wajar; penjualan yang hilang tidak tercatat sama sekali. Inilah yang membuat masalah ini bertahan --- \textbf{ia tidak terukur oleh pelakunya}.
+Keduanya tidak pernah muncul di pembukuan sebagai kerugian. Barang busuk dianggap biaya wajar. Penjualan yang hilang bahkan tidak punya catatan. Masalah ini bertahan justru karena orang yang mengalaminya tidak bisa mengukurnya.
 
 \subsection{Skala Masalah}
 
-\textbf{Sisi pelaku.} Indonesia memiliki \textbf{65,5 juta UMKM} --- 99\% dari seluruh unit usaha. Sektor ini menyumbang \textbf{61,97\% PDB} (setara Rp9.580 triliun) dan menyerap \textbf{97\% tenaga kerja} nasional (Kementerian Koperasi dan UKM). Setiap perbaikan kecil pada keputusan operasional di sini terkalikan puluhan juta kali.
+\textbf{Sisi pelaku.} Indonesia memiliki \textbf{65,5 juta UMKM}, yakni 99\% dari seluruh unit usaha. Sektor ini menyumbang \textbf{61,97\% PDB} (setara Rp9.580 triliun) dan menyerap \textbf{97\% tenaga kerja} nasional (Kementerian Koperasi dan UKM). Setiap perbaikan kecil pada keputusan operasional di sini terkalikan puluhan juta kali.
 
 \textbf{Sisi pemborosan.} Kajian \emph{Food Loss and Waste} Bappenas (2021) menemukan Indonesia membuang \textbf{23--48 juta ton makanan per tahun} (115--184 kg per kapita), dengan kerugian ekonomi \textbf{Rp213--551 triliun per tahun} --- setara \textbf{4--5\% PDB}. Volume itu cukup untuk memberi makan 61--125 juta orang, yakni 29--47\% populasi Indonesia.
 
-Kedua angka itu bertemu tepat di titik yang kami sasar. Sebagian \emph{food waste} terjadi di tahap distribusi dan ritel --- barang yang terlanjur dikulak lalu rusak sebelum terjual. Bagi pemilik warung, tiap kilogram sayur busuk adalah modal yang menguap; secara nasional, akumulasinya masuk hitungan triliunan.
+Kedua angka itu bertemu tepat di titik yang kami sasar. Sebagian \emph{food waste} terjadi di tahap distribusi dan ritel, pada barang yang terlanjur dikulak lalu rusak sebelum sempat terjual. Bagi pemilik warung, tiap kilogram sayur busuk adalah modal yang menguap. Secara nasional, akumulasinya masuk hitungan triliunan.
 
 \begin{jujurbox}
 {\color{warnframe}\bfseries Catatan kejujuran}\par
@@ -240,7 +240,7 @@ Celah yang kami isi: \textbf{lapisan rekomendasi yang actionable dan beralasan},
 
 \begin{enumerate}
   \item Menghasilkan rekomendasi pengadaan \textbf{per SKU} yang menyatakan aksi (tambah / kurangi / tahan), jumlah unit, dan \textbf{alasannya} dalam bahasa natural.
-  \item Memasukkan \textbf{risiko kadaluarsa} sebagai bagian dari keputusan --- bukan sekadar meramal permintaan.
+  \item Memasukkan \textbf{risiko kadaluarsa} sebagai bagian dari keputusan, bukan sekadar meramal permintaan.
   \item Membuktikan model \textbf{benar-benar di-fine-tune} di atas data sendiri (Ketentuan Khusus \#10), dengan bukti kuantitatif bahwa \emph{fine-tuning} memberi nilai tambah.
   \item Menjaga sistem \textbf{reproducible}: \texttt{docker compose up} dari clone bersih, tanpa langkah manual.
 \end{enumerate}
@@ -269,7 +269,7 @@ Sesuai batasan MVP rulebook, kami \textbf{sengaja tidak} membangun: dashboard an
 
 \subsection{Alur Memperoleh Dataset}
 
-Kami butuh data yang memenuhi tiga syarat sekaligus: (a) ritel nyata, (b) produk perishable, (c) ada sinyal kehabisan stok. Syarat (c) krusial dan jarang ada --- tanpanya, angka penjualan pada hari stok habis akan disangka ``permintaan rendah'', padahal permintaannya tidak pernah terlihat.
+Kami butuh data yang memenuhi tiga syarat sekaligus: (a) ritel nyata, (b) produk perishable, (c) ada sinyal kehabisan stok. Syarat (c) jarang terpenuhi, dan tanpanya angka penjualan pada hari stok habis akan disangka ``permintaan rendah'', padahal permintaannya tidak pernah terlihat.
 
 \subsubsection{Dataset Utama --- FreshRetailNet-50K}
 
@@ -296,7 +296,7 @@ Dataset utama tidak punya kolom stok, sehingga kami memerlukan acuan angka stok 
 
 \subsection{Alur Preprocessing: Memulihkan Permintaan yang Tersensor}
 
-Inti ilmiah dataset ini adalah \emph{censored demand}: penjualan saat stok habis \textbf{bukan} permintaan sebenarnya. Melatih model langsung di \texttt{sale\_amount} mentah akan membuatnya sistematis meremehkan permintaan justru pada SKU yang paling sering kehabisan stok --- SKU yang paling butuh dibantu.
+Inti ilmiah dataset ini adalah \emph{censored demand}: penjualan saat stok habis \textbf{bukan} permintaan sebenarnya. Melatih model langsung di \texttt{sale\_amount} mentah akan membuatnya sistematis meremehkan permintaan justru pada SKU yang paling sering kehabisan stok, yang justru paling butuh dibantu.
 
 \subsubsection{Langkah 1 --- Membuktikan Arah Encoding Stockout}
 
@@ -350,7 +350,7 @@ Dataset tidak punya \texttt{stok\_saat\_ini} maupun \texttt{sisa\_umur\_simpan\_
 
 Kami menempuh tiga tahap berurutan; masing-masing harus mengalahkan tahap sebelumnya untuk dilanjutkan.
 
-\textbf{Tahap 1 --- Baseline.} Sebelum menyentuh AI, kami mengukur dua metode naif: \emph{moving average} 7 hari (ma7) dan \emph{same-day-last-week} (snaive7). Ini bukan formalitas --- tanpa baseline, angka model apa pun tidak bermakna.
+\textbf{Tahap 1 --- Baseline.} Sebelum menyentuh AI, kami mengukur dua metode naif: \emph{moving average} 7 hari (ma7) dan \emph{same-day-last-week} (snaive7). Ini bukan formalitas. Tanpa baseline, angka model apa pun tidak bermakna.
 
 \textbf{Tahap 2 --- Zero-shot.} Chronos-T5-mini (Amazon, 20 juta parameter) tanpa pelatihan apa pun, untuk memisahkan ``kemampuan bawaan model pretrained'' dari ``kontribusi fine-tuning kami''. Tanpa pembanding ini, seluruh keunggulan model bisa diklaim sebagai hasil kerja tim padahal bukan.
 
@@ -389,11 +389,11 @@ S $>$ F\_eff + B~~~~$\rightarrow$~Kurangi order~X = $\lceil$S $-$ F\_eff $-$ B$\
 $|$S $-$ F\_eff$| \leq$ B~~$\rightarrow$~Stok aman
 \end{highlightbox}
 
-Baris \texttt{L' = min(H, L)} adalah gagasan inti produk: untuk roti bersisa umur 4 hari, yang relevan bukan permintaan 7 hari, melainkan \textbf{berapa yang realistis terjual sebelum barangnya rusak}. Di situlah lahir rekomendasi ``kurangi order --- risiko kadaluarsa'' yang tidak dihasilkan tool forecasting generik.
+Baris \texttt{L' = min(H, L)} adalah gagasan inti produk: untuk roti bersisa umur 4 hari, yang relevan bukan permintaan 7 hari, melainkan \textbf{berapa yang realistis terjual sebelum barangnya rusak}. Di situlah lahir rekomendasi ``kurangi order, risiko kadaluarsa'' yang tidak dihasilkan tool forecasting generik.
 
-$\sigma_e$ (deviasi error ramalan) diambil dari lebar interval prediksi model --- jadi \textbf{model tidak hanya memberi titik ramalan, tapi juga ketidakpastiannya}, dan ketidakpastian itu langsung menentukan besar stok pengaman. SKU yang sulit diramal otomatis mendapat buffer lebih tebal.
+$\sigma_e$ (deviasi error ramalan) diambil dari lebar interval prediksi model. Jadi \textbf{model tidak hanya memberi titik ramalan, tapi juga ketidakpastiannya}, dan ketidakpastian itu langsung menentukan besar stok pengaman. SKU yang sulit diramal otomatis mendapat buffer lebih tebal.
 
-Keluaran diterjemahkan ke kalimat lewat \textbf{template}, bukan LLM generatif --- agar setiap kalimat bisa ditelusuri ke angka pembentuknya, dan tidak ada risiko halusinasi pada saran yang menyangkut uang orang.
+Keluaran diterjemahkan ke kalimat lewat \textbf{template}, bukan LLM generatif, agar setiap kalimat bisa ditelusuri ke angka pembentuknya, dan tidak ada risiko halusinasi pada saran yang menyangkut uang orang.
 
 \subsection{Alur Integrasi Model ke Environment Kode}
 
@@ -456,7 +456,7 @@ Lima keputusan integrasi yang menentukan:
   \item \textbf{Bobot ditanam saat \texttt{docker build}, bukan diunduh saat start.} Checkpoint (79 MB) terlalu besar untuk git, jadi dititipkan di HuggingFace Hub. Namun mengunduhnya saat container start berarti \textbf{reproducibility bergantung pada jaringan penguji}. Karena itu \texttt{Dockerfile} mengunduhnya saat build dan memanggangnya ke image. Terbukti: container berjalan dengan \texttt{-{}-network none}.
   \item \textbf{Tidak ada fallback diam-diam.} Bila bobot gagal dimuat, backend \textbf{gagal keras saat startup}. Fallback otomatis ke baseline akan membuat penguji mengira sedang melihat hasil AI padahal moving average --- itu menyesatkan, bukan ketahanan.
   \item \textbf{UI selalu menyebut forecaster yang dipakai.} Ringkasan hasil memuat keterangan ``Forecast memakai Chronos-T5-mini yang di-fine-tune\ldots'' atau peringatan bila baseline yang aktif.
-  \item \textbf{torch CPU-only di image} ($\sim$250 MB versus $\sim$2,5 GB wheel CUDA) --- penguji tidak punya GPU.
+  \item \textbf{torch CPU-only di image} ($\sim$250 MB versus $\sim$2,5 GB wheel CUDA), karena penguji tidak punya GPU.
 \end{enumerate}
 
 \subsection{Kontrak Input dan Penanganan Error}
@@ -478,38 +478,38 @@ Karena alurnya satu input satu output, \textbf{menangani berkas yang tidak sempu
 \end{tabular}
 \end{center}
 
-Semua pesan berbahasa Indonesia dan langsung ditampilkan apa adanya ke pengguna --- tidak ada \emph{stack trace} yang bocor ke layar.
+Semua pesan berbahasa Indonesia dan langsung ditampilkan apa adanya ke pengguna. Tidak ada \emph{stack trace} yang bocor ke layar.
 
 % ------------------------------------------------------------
 \section{Proses Iteratif}
 
-Bab ini memuat kesalahan kami sendiri. Kami menaruhnya di badan proposal, bukan lampiran, karena inilah bagian paling jujur dari proses pengembangan --- dan tiap kesalahan hanya terbongkar karena kami \textbf{mengukur}, bukan mengasumsikan.
+Bab ini memuat kesalahan kami sendiri. Kami menaruhnya di badan proposal, bukan di lampiran, karena inilah bagian paling jujur dari proses pengembangan. Keempatnya punya kesamaan: tidak ada yang terbongkar lewat berpikir keras. Semuanya ketahuan karena kami mengukur.
 
 \subsection{Bug Jam Tutup: Koreksi Permintaan Menggelembung hingga 16$\times$}
 
-\textbf{Yang kami tulis semula:} hitung jam stockout dari seluruh 24 jam.
+Kode kami semula menghitung jam stockout dari seluruh 24 jam sehari. Kelihatannya tidak ada yang salah.
 
-\textbf{Yang data tunjukkan:} bit di luar jam buka (00--05, 22--23) mayoritas bernilai \emph{stockout} --- wajar, toko tutup dan belum restock. Menghitung 24 jam membuat rata-rata jam stockout menjadi \textbf{5,88} (seharusnya \textbf{3,10}), dan \textbf{9,7\% baris} mendapat ``jam buka $\leq$ 0'' lalu ter-\emph{clip} menjadi 1 $\rightarrow$ \textbf{faktor koreksi 16$\times$}. Permintaan digelembungkan besar-besaran, diam-diam.
+Lalu kami plot rata-rata bit per jam di data asli. Jam 00 sampai 05 dan jam 22 sampai 23 hampir seluruhnya bertanda \emph{stockout}, dengan rate sekitar 0,4. Masuk akal: toko memang tutup, dan barang belum di-restock. Tapi bagi kode kami, jam-jam itu terhitung sebagai kehabisan stok. Akibatnya rata-rata jam stockout melonjak ke 5,88 padahal yang benar 3,10, dan 9,7\% baris berakhir dengan ``jam buka $\leq$ 0'' yang lalu ter-\emph{clip} menjadi 1. Faktor koreksinya meledak jadi 16$\times$. Permintaan digelembungkan besar-besaran, tanpa satu pun pesan error.
 
-\textbf{Revisi:} hitungan dibatasi ke jendela jam buka 06--22. Faktor koreksi maksimum turun dari 16$\times$ menjadi \textbf{3,2$\times$}. Dikunci oleh \emph{regression test}.
+Perbaikannya sederhana: batasi hitungan ke jendela jam buka, 06 sampai 22. Faktor koreksi maksimum langsung turun ke 3,2$\times$. Kami kunci dengan \emph{regression test} supaya tidak terulang.
 
-\textbf{Pelajaran:} bug ini \textbf{tidak mungkin} ketahuan dari data sintetik buatan sendiri --- data sintetik kami menganggap toko buka 24 jam. Hanya data nyata yang punya ``jam tutup''.
+Yang membuat bug ini pantas diceritakan: ia mustahil ketahuan dari data sintetik buatan sendiri. Data sintetik kami menganggap toko buka 24 jam penuh. Hanya data nyata yang punya jam tutup.
 
 \subsection{Skala Penjualan: \texttt{.round()} yang Hampir Menghapus Seluruh Data}
 
-\textbf{Yang kami asumsikan:} \texttt{sale\_amount} adalah hitungan unit.
+Kami mengira \texttt{sale\_amount} adalah hitungan unit terjual. Ternyata bukan.
 
-\textbf{Yang data tunjukkan:} median penjualan harian per SKU hanya \textbf{0,66}, dan nilainya bukan kelipatan 0,1 (0,07 / 0,14 / 0,17). \emph{Dataset card} mengonfirmasi: \emph{``daily sales amount after global normalization (multiplied by a specific coefficient)''}. Membulatkan langsung ke integer sesuai kontrak kami akan mengolapskan hampir seluruh hari menjadi 0 atau 1 --- datanya musnah.
+Median penjualan harian per SKU cuma 0,66, dan angkanya ganjil: 0,07, 0,14, 0,17, bukan kelipatan 0,1. \emph{Dataset card} menjelaskan sebabnya, dan kami melewatkannya di pembacaan pertama: \emph{``daily sales amount after global normalization (multiplied by a specific coefficient)''}. Nilai itu sudah dinormalisasi, satuannya bukan unit fisik. Kalau dibulatkan ke integer sesuai kontrak CSV kami, hampir seluruh hari kolaps menjadi 0 atau 1. Datanya habis.
 
-\textbf{Revisi:} karena koefisien sumber bersifat \textbf{global} (satu konstanta), mengalikan ulang dengan konstanta global kami sendiri tidak mengubah struktur relatif apa pun. Dipakai skala $\times$20 (median menjadi $\sim$13--18 unit/hari, wajar untuk warung), dan pembulatan dilakukan \textbf{sekali saja} di ujung pipeline.
+Untungnya koefisien sumber bersifat global, satu konstanta untuk seluruh dataset. Artinya mengalikan ulang dengan konstanta global kami sendiri tidak mengubah struktur relatif apa pun: rasio antar-SKU, pola musiman, dan tren tetap utuh. Kami pakai skala $\times$20 sehingga median menjadi sekitar 13 sampai 18 unit per hari, angka yang wajar untuk warung, lalu pembulatan dilakukan sekali saja di ujung pipeline.
 
 \subsection{Dua Kali Tertipu Derau saat Menyetel Learning Rate}
 
-\textbf{Percobaan pertama:} lr 1e-4 $\rightarrow$ WAPE 0,573; lr 3e-5 $\rightarrow$ 0,574; lr 1e-5 $\rightarrow$ 0,565. Kesimpulan: lr 1e-5 terbaik, dan hipotesis ``lr tinggi merusak pengetahuan pretrained'' terbukti.
+Sapuan pertama kami menghasilkan angka yang rapi: lr 1e-4 memberi WAPE 0,573, lr 3e-5 memberi 0,574, dan lr 1e-5 memberi 0,565. Kesimpulannya tampak jelas. Learning rate 1e-5 menang, dan hipotesis bahwa lr tinggi merusak pengetahuan pretrained terbukti.
 
-\textbf{Kesimpulan itu salah.} Chronos-T5 meramal dengan \textbf{menyampel} banyak jalur acak lalu mengambil kuantil --- hasilnya stokastik. Checkpoint \textbf{yang sama} memberi WAPE 0,565 dan 0,577 pada dua run berbeda. Seluruh perbedaan antar-learning-rate berada \textbf{di dalam derau itu}.
+Kesimpulan itu salah, dan cara kami menyadarinya agak memalukan. Chronos-T5 meramal dengan menyampel banyak jalur acak lalu mengambil kuantilnya, jadi hasilnya stokastik. Waktu checkpoint yang sama kami evaluasi dua kali, angkanya 0,565 lalu 0,577. Seluruh perbedaan antar-learning-rate tadi ternyata muat di dalam derau itu. Kami menyetel model berdasarkan lemparan koin.
 
-\textbf{Revisi:} seed ditetapkan, \texttt{num\_samples} dinaikkan ke 100, lalu \textbf{lantai derau diukur} --- checkpoint sama, 4 seed berbeda menghasilkan WAPE micro 0,512 / 0,512 / 0,513 / 0,514, yakni derau \textbf{$\pm$0,002 ($\pm$0,2\%)}. Dengan angka itu, klaim yang boleh dibuat menjadi tegas:
+Perbaikannya: seed ditetapkan, \texttt{num\_samples} dinaikkan ke 100, lalu lantai deraunya kami ukur. Checkpoint sama dengan empat seed berbeda memberi WAPE micro 0,512, 0,512, 0,513, dan 0,514, jadi deraunya $\pm$0,002 atau sekitar 0,2\%. Baru dengan angka itu kami tahu klaim mana yang boleh dibuat:
 
 \begin{center}
 \rowcolors{2}{white}{tint}
@@ -525,17 +525,17 @@ Bab ini memuat kesalahan kami sendiri. Kami menaruhnya di badan proposal, bukan 
 \end{tabular}
 \end{center}
 
-\textbf{Pelajaran:} sapuan hyperparameter tanpa mengukur lantai derau tidak bisa dibedakan dari kebetulan. Urutan ``pemenang'' kami berubah setelah derau dikendalikan.
+Pelajarannya: sapuan hyperparameter tanpa mengukur lantai derau tidak bisa dibedakan dari kebetulan. Setelah derau dikendalikan, urutan pemenangnya berubah.
 
 \subsection{Dataset Acuan yang Ternyata Tidak Layak Dipakai}
 
-\textbf{Rencana semula:} pakai dataset inventory Kaggle untuk meng-\emph{anchor} angka \texttt{stok\_saat\_ini}.
+Rencana kami, yang bahkan sudah tertulis di dokumen perencanaan, adalah memakai dataset inventory Kaggle untuk meng-\emph{anchor} angka \texttt{stok\_saat\_ini}. Dataset utama tidak punya kolom stok, jadi kami butuh acuan dari luar.
 
-\textbf{Yang pengukuran tunjukkan:} days-of-cover per SKU bermedian 2,02 dengan \textbf{standar deviasi hanya 0,051}; setiap kategori --- Groceries, Toys, Electronics, Furniture, Clothing --- mendarat di $\sim$2,00 persis. Keseragaman sesempurna itu mustahil di ritel nyata: \texttt{Inventory Level} di sana jelas \textbf{digenerate dengan aturan tetap} ($\sim$2$\times$ penjualan harian). Sebaran datarnya adalah artefak generator, bukan perilaku ritel.
+Begitu diukur, acuannya rontok. Days-of-cover per SKU bermedian 2,02 dengan standar deviasi cuma 0,051. Setiap kategori, entah itu Groceries, Toys, Electronics, Furniture, atau Clothing, mendarat di sekitar 2,00 persis. Keseragaman seperti itu tidak pernah terjadi di ritel sungguhan. Kolom \texttt{Inventory Level} di sana jelas dibangkitkan dengan rumus tetap, kira-kira dua kali penjualan harian. Sebarannya datar karena itu artefak generator, bukan perilaku toko.
 
-\textbf{Dan memaksakannya merusak produk.} Saat konstanta di-anchor absolut ke rentang acuan (0,5--3,5 hari), cover selalu di bawah horizon 7 hari $\rightarrow$ \textbf{100\% rekomendasi menjadi ``tambah order'', 0 ``kurangi order''} --- cabang \emph{risiko kadaluarsa}, yang merupakan pembeda utama produk ini, tidak pernah tereksekusi sama sekali.
+Kami sempat memakainya juga, dan produknya rusak. Dengan cover dipatok di rentang 0,5 sampai 3,5 hari sementara rule engine membandingkannya ke permintaan 7 hari, tidak ada satu pun SKU yang bisa dianggap kelebihan stok. Hasilnya 100\% rekomendasi berbunyi ``tambah order'', nol ``kurangi order''. Cabang risiko kadaluarsa, yang justru pembeda utama produk ini, tidak pernah tereksekusi sekali pun.
 
-\textbf{Revisi:} acuan dipakai \textbf{hanya untuk rasio sebaran relatifnya} (p5/median = 0,27; p95/median = 1,75), sedangkan titik tengahnya di-anchor ke \textbf{siklus order persona} (toko kelontong order mingguan $\rightarrow$ 7 hari). Variasi antar-SKU tetap diturunkan dari sinyal stockout \textbf{nyata}. Hasilnya sehat: days-of-cover median 7,8; campuran rekomendasi 43\% aman / 38\% kurangi / 19\% tambah.
+Jalan tengahnya: acuan tetap dipakai, tapi hanya rasio sebaran relatifnya, yaitu p5/median 0,27 dan p95/median 1,75. Bagian itu masih memberi tahu sesuatu tentang seberapa lebar cover antar-observasi. Titik tengahnya kami anchor ke siklus order persona kami, yakni toko kelontong yang kulak mingguan, sehingga jatuh di 7 hari. Variasi antar-SKU tetap diturunkan dari sinyal stockout yang nyata. Setelah itu sebarannya sehat: days-of-cover median 7,8, dengan campuran rekomendasi 43\% aman, 38\% kurangi, dan 19\% tambah.
 
 \begin{jujurbox}
 {\color{warnframe}\bfseries Yang kami akui terus terang}\par
@@ -544,11 +544,11 @@ Meng-anchor ke siklus order adalah \textbf{pilihan desain, bukan temuan empiris}
 
 \subsection{Metrik Kami Sendiri Hampir Menipu Kami}
 
-Kami sempat menyimpulkan model \textbf{``10\% lebih baik dari baseline''}. Angka itu berasal dari rata-rata WAPE per SKU (\emph{macro}). Dengan WAPE \textbf{definisi baku} (\emph{micro}: $\Sigma|e| / \Sigma|y|$, terbobot volume), baseline justru sempat menang.
+Untuk sesaat kami yakin model ini 10\% lebih baik dari baseline. Angka itu datang dari rata-rata WAPE per SKU, yang disebut agregasi \emph{macro}. Begitu dihitung dengan definisi baku WAPE, yaitu \emph{micro} ($\Sigma|e| / \Sigma|y|$, terbobot volume), baseline justru sempat menang.
 
-Penyebabnya terukur: seluruh keunggulan macro datang dari \textbf{10\% SKU bervolume terkecil} --- di situ WAPE ma7 meledak ke 1,321 sementara Chronos 0,765. Padahal SKU-SKU itu hanya \textbf{2,5\% dari volume total}, tetapi macro-average memberinya bobot 10\%, setara SKU besar.
+Sebabnya bisa dilacak. Seluruh keunggulan macro datang dari 10\% SKU bervolume terkecil, tempat WAPE ma7 meledak ke 1,321 sementara Chronos duduk di 0,765. Masalahnya, SKU-SKU itu cuma menyumbang 2,5\% volume total, tapi macro-average memberi mereka bobot 10\%, setara dengan SKU besar. Kami bukan mengukur model yang lebih baik. Kami mengukur cara kami merata-ratakan.
 
-Seandainya klaim itu lolos ke proposal dan juri menghitung ulang dengan WAPE standar, kredibilitas seluruh dokumen ini runtuh. Sekarang harness evaluasi kami \textbf{selalu} melaporkan kedua agregasi berdampingan, dan setiap klaim wajib menyebut agregasi yang dipakai.
+Andai klaim itu lolos ke proposal lalu juri menghitung ulang dengan WAPE standar, kredibilitas seluruh dokumen ini habis dalam satu tabel. Sekarang harness evaluasi kami selalu mencetak kedua agregasi berdampingan, dan setiap klaim wajib menyebut agregasi mana yang dipakainya.
 
 % ------------------------------------------------------------
 \section{Hasil dan Keterbatasan}
@@ -571,15 +571,11 @@ Evaluasi: 184 store-SKU, horizon 7 hari, \emph{time-based split} (7 hari terakhi
 \end{tabular}
 \end{center}
 
-\textbf{Pembacaan jujur:}
+Bacaan jujurnya begini. Model fine-tuned menang atas baseline pada WAPE, di kedua agregasi, dan juga pada MAE. Selisihnya sekitar 1\%, kira-kira 2,5 kali lantai derau, jadi kemenangannya nyata tapi kecil. Pada MASE, model kami kalah: 0,964 lawan 0,949.
 
-\begin{itemize}
-  \item Model fine-tuned \textbf{menang atas baseline} pada WAPE (kedua agregasi) dan MAE --- selisih $\sim$1\%, sekitar 2,5$\times$ lantai derau, jadi \textbf{nyata tetapi kecil}.
-  \item Model \textbf{kalah pada MASE} (0,964 vs 0,949).
-  \item Fine-tuning memberi perbaikan \textbf{konsisten} atas zero-shot (0,520 $\rightarrow$ 0,512). Ini bukti bahwa fine-tuning kami memberi nilai tambah --- tetapi \textbf{sebagian besar kemampuan berasal dari bobot pretrained, bukan dari kerja kami}.
-\end{itemize}
+Fine-tuning sendiri memberi perbaikan yang konsisten atas zero-shot, dari 0,520 ke 0,512. Itu bukti bahwa pelatihan kami memberi nilai tambah. Tapi jujur saja, sebagian besar kemampuan model ini datang dari bobot pretrained Amazon, bukan dari empat menit training kami.
 
-Kami \textbf{tidak} menyebut ini terobosan. Permintaan fresh grocery per store-SKU memang sangat bising: median hanya $\sim$18 unit/hari dengan simpangan baku 41,8. WAPE baseline 0,517 berarti tebakan naif meleset $\sim$52\% dari total unit --- problemnya memang sesulit itu.
+Kami tidak menyebut ini terobosan. Permintaan fresh grocery per store-SKU memang bising sekali: mediannya cuma sekitar 18 unit per hari dengan simpangan baku 41,8. WAPE baseline 0,517 berarti tebakan naif meleset sekitar 52\% dari total unit. Problemnya memang sesulit itu.
 
 \subsection{Di Mana Nilai Model Sebenarnya}
 
@@ -596,9 +592,9 @@ Temuan macro-versus-micro mengungkap hal yang lebih berguna daripada angka agreg
 \end{tabular}
 \end{center}
 
-Pada SKU lambat, moving average menjadi tidak stabil --- beberapa hari nol lalu satu lonjakan membuat rata-ratanya melompat. Chronos jauh lebih tenang di sana. Dan \textbf{justru di SKU lambat itulah intuisi pemilik warung paling sering meleset}: barang yang laku tiap hari sudah hafal di luar kepala; barang yang laku dua-tiga hari sekali itulah yang salah kulak.
+Pada SKU lambat, moving average jadi tidak stabil. Beberapa hari nol, lalu satu lonjakan, dan rata-ratanya ikut melompat. Chronos jauh lebih tenang menghadapi pola seperti itu. Dan di situlah letak nilainya: barang yang laku tiap hari sudah hafal di luar kepala pemilik warung. Yang laku dua-tiga hari sekali, itu yang sering salah kulak.
 
-Ini argumen produk yang lebih jujur dan lebih tahan diperiksa daripada klaim akurasi agregat.
+Argumen ini lebih jujur dan lebih tahan diperiksa daripada klaim akurasi agregat.
 
 \subsection{Kinerja (Diukur di CPU, Lingkungan Penguji)}
 
@@ -620,11 +616,11 @@ Kami mengukurnya di CPU karena \textbf{itulah yang dijalankan penguji} --- mengu
 \subsection{Keterbatasan yang Kami Akui}
 
 \begin{enumerate}
-  \item \textbf{Domain shift belum diuji.} Model dilatih di data \emph{fresh grocery} Tiongkok. Generalisasi ke toko kelontong Indonesia \textbf{belum terbukti} --- kami tidak punya datanya. Ini keterbatasan terbesar produk ini.
-  \item \textbf{Stok dan umur simpan adalah sintesis}, bukan pengukuran. Diturunkan dari sinyal nyata, tetapi tetap sintesis.
+  \item \textbf{Domain shift belum diuji.} Model dilatih di data \emph{fresh grocery} Tiongkok. Generalisasi ke toko kelontong Indonesia \textbf{belum terbukti}, sebab kami tidak punya datanya. Ini keterbatasan terbesar produk ini.
+  \item \textbf{Stok dan umur simpan adalah sintesis}, bukan pengukuran. Diturunkan dari sinyal nyata, tapi tetap sintesis.
   \item \textbf{Koreksi censoring naif} (laju permintaan konstan per jam).
   \item \textbf{Keunggulan atas baseline tipis} ($\sim$1\%).
-  \item \textbf{Skala penjualan arbitrer} --- sumbernya sudah dinormalisasi global oleh penerbitnya.
+  \item \textbf{Skala penjualan arbitrer}, sebab sumbernya sudah dinormalisasi global oleh penerbitnya.
   \item \textbf{Belum ada uji dengan pengguna sungguhan.} Kami belum pernah menyodorkan produk ini ke pemilik warung.
 \end{enumerate}
 
@@ -649,11 +645,11 @@ Kami mengukurnya di CPU karena \textbf{itulah yang dijalankan penguji} --- mengu
 
 \subsection{Kelayakan Adopsi}
 
-\textbf{Model bisnis} --- SaaS langganan dengan harga yang masuk akal untuk warung (kisaran puluhan ribu rupiah per bulan), bukan lisensi ERP. Jalur distribusi paling realistis adalah \textbf{kemitraan dengan penyedia POS / kasir digital} --- mereka sudah memegang data penjualan dan kepercayaan pemilik toko; StokCerdas menjadi fitur bernilai tambah, bukan aplikasi lain yang harus dipasang.
+\textbf{Model bisnis} --- SaaS langganan dengan harga yang masuk akal untuk warung (kisaran puluhan ribu rupiah per bulan), bukan lisensi ERP. Jalur distribusi paling realistis adalah kemitraan dengan penyedia POS atau kasir digital. Mereka sudah memegang data penjualan dan kepercayaan pemilik toko; StokCerdas cukup menumpang di sana sebagai fitur tambahan, bukan aplikasi lain yang harus dipasang.
 
-\textbf{Hambatan adopsi yang jujur:} UMKM yang benar-benar belum punya catatan digital \textbf{tidak bisa memakai produk ini} --- dan itu porsi terbesar pasar. Kami tidak berpura-pura menjawab seluruh pasar UMKM; target kami spesifik: yang sudah semi-digital.
+\textbf{Hambatan adopsi yang jujur:} UMKM yang benar-benar belum punya catatan digital \textbf{tidak bisa memakai produk ini}, dan itu porsi terbesar pasar. Kami tidak berpura-pura menjawab seluruh pasar UMKM; target kami spesifik, yaitu yang sudah semi-digital.
 
-\textbf{Biaya operasional} rendah: model 20 juta parameter berjalan di CPU, tanpa GPU inference.
+\textbf{Biaya operasional} rendah, karena model 20 juta parameter ini berjalan di CPU tanpa GPU inference.
 
 \subsection{Governance dan AI yang Bertanggung Jawab}
 
@@ -678,17 +674,17 @@ Kami mengukurnya di CPU karena \textbf{itulah yang dijalankan penguji} --- mengu
 % ------------------------------------------------------------
 \section{Kesimpulan}
 
-StokCerdas mengubah pertanyaan mingguan pemilik warung --- \emph{``kulak apa, berapa?''} --- menjadi rekomendasi per produk yang beralasan, dengan risiko kadaluarsa ikut diperhitungkan. Sistemnya berjalan penuh secara lokal lewat \texttt{docker compose up} dalam hitungan detik, tanpa internet.
+StokCerdas mengubah pertanyaan mingguan pemilik warung, ``kulak apa, berapa?'', menjadi rekomendasi per produk yang beralasan dan sudah memperhitungkan risiko kadaluarsa. Sistemnya berjalan penuh di laptop lewat \texttt{docker compose up}, selesai dalam hitungan detik, tanpa internet.
 
-Yang membedakan pendekatan kami bukan angka akurasinya --- \textbf{keunggulan model atas moving average sederhana hanya $\sim$1\%, dan kami mengatakannya terus terang}. Yang kami tawarkan adalah:
+Yang membedakan pendekatan kami jelas bukan angka akurasinya. Keunggulan model atas moving average sederhana cuma sekitar 1\%, dan kami menuliskannya terus terang. Ada tiga hal lain yang kami tawarkan.
 
-\begin{enumerate}
-  \item \textbf{Lapisan keputusan, bukan lapisan grafik.} Horizon efektif \texttt{min(7 hari, sisa umur simpan)} melahirkan rekomendasi ``kurangi order --- risiko kadaluarsa'' yang tidak dihasilkan tool forecasting generik.
-  \item \textbf{Nilai di ekor panjang.} Model unggul jauh pada SKU lambat (WAPE 0,77 vs 1,32) --- persis segmen tempat intuisi pemilik toko paling sering meleset.
-  \item \textbf{Proses yang bisa diperiksa.} Empat keputusan kami revisi karena data membuktikan kami keliru --- dua bug yang hanya muncul di data nyata, satu sapuan hyperparameter yang ternyata mengejar derau, dan satu dataset acuan yang ternyata terlalu sintetik untuk dipakai. Semuanya terdokumentasi lengkap dengan angkanya.
-\end{enumerate}
+Pertama, ini lapisan keputusan, bukan lapisan grafik. Horizon efektif \texttt{min(7 hari, sisa umur simpan)} melahirkan rekomendasi ``kurangi order, risiko kadaluarsa'' yang tidak akan keluar dari tool forecasting generik.
 
-Kami memilih melaporkan keterbatasan dengan jelas ketimbang membesar-besarkan hasil. Sistem rekomendasi yang menyangkut modal orang lain hanya layak dipercaya kalau pembuatnya jujur tentang apa yang belum diketahuinya --- dan yang paling belum kami ketahui adalah bagaimana model ini bekerja di warung Indonesia sungguhan. Itulah pekerjaan pertama kami di Babak Final.
+Kedua, nilainya ada di ekor panjang. Model unggul jauh pada SKU lambat, 0,77 lawan 1,32, dan itu persis segmen tempat intuisi pemilik toko paling sering meleset.
+
+Ketiga, prosesnya bisa diperiksa. Empat keputusan kami revisi karena data membuktikan kami keliru: dua bug yang hanya muncul di data nyata, satu sapuan hyperparameter yang ternyata mengejar derau, dan satu dataset acuan yang terlalu sintetik untuk dipakai. Semuanya terdokumentasi lengkap dengan angkanya.
+
+Kami memilih melaporkan keterbatasan dengan jelas ketimbang membesar-besarkan hasil. Sistem yang menyarankan orang lain membelanjakan modalnya hanya layak dipercaya kalau pembuatnya jujur soal apa yang belum diketahuinya. Dan yang paling belum kami ketahui: bagaimana model ini bekerja di warung Indonesia sungguhan. Itu pekerjaan pertama kami di Babak Final.
 
 % ------------------------------------------------------------
 \newpage
