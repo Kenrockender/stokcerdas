@@ -91,7 +91,7 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 ## Fase 4 — Swap Model + Feature Freeze (6–12 Agustus) → M4
 
 - [ ] **ML11** — Kunci checkpoint final + evaluasi akhir vs baseline (tabel MASE/WAPE/MAE/RMSE untuk proposal)
-- [ ] **BE9** — Swap baseline → checkpoint fine-tuned; smoke test latensi (dataset demo <200 SKU selesai hitungan detik, NFR §11)
+- [x] **BE9** — Swap baseline → checkpoint fine-tuned. Bobot dititipkan di HuggingFace Hub (`kenrockender/StockCerdasModel`) dan **diunduh saat `docker build`** lalu ditanam di image, sehingga `docker compose up` tidak butuh internet. Latensi CPU: 12 SKU **0,8s**, 184 SKU **7,9s** (NFR §11 aman). Dua bug kinerja ditemukan & diperbaiki: inference per-SKU (18,3s → 7,9s setelah batching) dan kerja CPU berat di dalam `async def` yang membekukan event loop
 - [ ] **BE10** — Sapu bersih error handling §7.4 (uji tiap skenario file jelek satu per satu)
 - [ ] **FE4** — Polish final UI; pastikan pesan error BE tampil manusiawi
 - [ ] **T2** — **FEATURE FREEZE 12 Agustus.** Setelah ini hanya fix bug, docs, dan materi submission — tidak ada fitur baru

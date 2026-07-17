@@ -22,3 +22,4 @@ AIC Rulebook.md
 model/data_work/
 data/preprocessed_*.csv
 .pytest_cache/
+build.log

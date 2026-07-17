@@ -27,6 +27,17 @@ class ForecastResult:
 class Forecaster(Protocol):
     def forecast(self, daily_qty: pd.Series, horizon: int) -> ForecastResult: ...
 
+    def forecast_batch(
+        self, deret: list[pd.Series], horizon: int
+    ) -> list[ForecastResult]:
+        """Ramal banyak SKU sekaligus.
+
+        Wajib ada di interface karena selisihnya besar untuk model neural:
+        memanggil Chronos per SKU membuat 184 SKU butuh 18 detik, sedangkan
+        batching menekannya ke ~9 detik di CPU yang sama (NFR §11).
+        """
+        ...
+
 
 def to_daily_series(grp: pd.DataFrame) -> pd.Series:
     """Riwayat satu SKU -> deret harian kontinu.
@@ -66,12 +77,23 @@ class NaiveForecaster:
             horizon=horizon,
         )
 
+    def forecast_batch(
+        self, deret: list[pd.Series], horizon: int
+    ) -> list[ForecastResult]:
+        # Baseline murni numpy: batching tidak memberi keuntungan apa pun.
+        return [self.forecast(s, horizon) for s in deret]
+
 
 def get_forecaster() -> Forecaster:
-    """Pilih backend forecaster dari config (env MODEL_BACKEND)."""
+    """Pilih backend forecaster dari config (env MODEL_BACKEND).
+
+    Sengaja TIDAK ada fallback diam-diam ke naive bila Chronos gagal dimuat:
+    lebih baik gagal keras saat startup daripada juri mengira sedang melihat
+    hasil AI padahal itu moving average.
+    """
     if config.MODEL_BACKEND == "chronos":
         # Import lazy: dependensi torch/chronos hanya dibutuhkan saat dipakai
         from .chronos_forecaster import ChronosForecaster
 
-        return ChronosForecaster(config.CHECKPOINT_DIR)
+        return ChronosForecaster(config.CHECKPOINT_DIR, config.CHRONOS_MODEL_ID)
     return NaiveForecaster()

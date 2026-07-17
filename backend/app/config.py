@@ -14,9 +14,20 @@ FORECAST_HORIZON_DAYS = 7
 SERVICE_LEVEL_Z = 1.28
 
 # --- Forecaster ---
-# "naive" (baseline) | "chronos" (checkpoint fine-tuned, BE9)
+# "naive" (baseline) | "chronos" (model fine-tuned). Default sengaja "naive"
+# supaya dev bisa menjalankan backend tanpa torch; image Docker menyetel
+# MODEL_BACKEND=chronos (lihat docker-compose.yml) sehingga alur juri memakai
+# model sungguhan.
 MODEL_BACKEND = os.getenv("MODEL_BACKEND", "naive")
-CHECKPOINT_DIR = Path(os.getenv("CHECKPOINT_DIR", "model/checkpoints"))
+
+# Sumber bobot Chronos, dicoba berurutan:
+#   1. CHECKPOINT_DIR bila berisi checkpoint  -> dipakai apa adanya (offline)
+#   2. CHRONOS_MODEL_ID (repo Model di HuggingFace Hub) -> diunduh
+# Dockerfile mengunduh checkpoint SAAT BUILD ke CHECKPOINT_DIR, sehingga
+# `docker compose up` tetap jalan walau juri offline atau HF sedang down.
+CHECKPOINT_DIR = Path(os.getenv("CHECKPOINT_DIR", "model/checkpoints/chronos-finetuned"))
+CHRONOS_MODEL_ID = os.getenv("CHRONOS_MODEL_ID", "")
+
 # Jendela moving average untuk baseline naive
 NAIVE_MA_WINDOW_DAYS = 7
 

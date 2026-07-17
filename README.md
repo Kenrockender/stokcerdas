@@ -4,7 +4,7 @@ Sistem rekomendasi pengadaan stok berbasis forecasting AI untuk UMKM retail — 
 
 Upload riwayat penjualan (CSV) → forecast permintaan 7–14 hari per SKU (model time-series fine-tuned) → rule engine membandingkan forecast vs stok & sisa umur simpan → rekomendasi pengadaan dalam bahasa natural.
 
-> **Status: aplikasi jalan end-to-end dengan forecaster baseline.** Validasi input, rule engine (formula PRD §10), dan pilihan dataset demo sudah final; forecaster naive akan di-swap ke model Chronos fine-tuned tanpa mengubah kode lain (set env `MODEL_BACKEND=chronos` + checkpoint di `model/checkpoints/`). Progres: [PLAN.md](PLAN.md).
+> **Status: aplikasi jalan end-to-end dengan model AI fine-tuned.** `docker compose up` memakai Chronos-T5-mini yang di-fine-tune di atas FreshRetailNet-50K. Progres: [PLAN.md](PLAN.md).
 
 ## Menjalankan (Docker — cara yang dipakai juri)
 
@@ -53,7 +53,40 @@ python -m pytest tests
 - SKU dengan riwayat < 14 hari mendapat status "data belum cukup" (tidak di-forecast diam-diam).
 - Tanggal tanpa baris dianggap tidak ada penjualan (0 unit) — asumsi wajar untuk catatan kasir.
 - Rekomendasi mengikuti formula PRD §10: safety stock `B = z × σ_e` (service level ~90%), horizon permintaan efektif dipotong ke `min(7 hari, sisa umur simpan)` untuk produk perishable. Parameter di [`backend/app/config.py`](backend/app/config.py).
-- Backend forecaster dipilih via env `MODEL_BACKEND`: `naive` (default saat ini) atau `chronos` (checkpoint fine-tuned).
+
+## Model AI
+
+| | |
+|---|---|
+| Model | [Chronos-T5-mini](https://huggingface.co/amazon/chronos-t5-mini) (Amazon, 20M) di-fine-tune di atas [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) |
+| Bobot | [`kenrockender/StockCerdasModel`](https://huggingface.co/kenrockender/StockCerdasModel) — **diunduh saat `docker build`, lalu ditanam di image** |
+| Latensi (CPU) | 12 SKU (dataset demo) ≈ **0,8 detik** · 184 SKU ≈ **7,9 detik** |
+| Hasil vs baseline | menang tipis di WAPE & MAE, kalah di MASE — angka lengkap & keterbatasannya di [`model/training/README.md`](model/training/README.md) |
+
+Checkpoint (~79 MB) sengaja **tidak** masuk git. Bobot diunduh sekali saat `docker build` dan ditanam ke dalam image, sehingga `docker compose up` **tetap jalan tanpa internet** — reproducibility tidak bergantung pada jaringan penguji atau ketersediaan HuggingFace.
+
+Backend forecaster dipilih via env `MODEL_BACKEND`:
+
+| Nilai | Arti |
+|---|---|
+| `chronos` | model fine-tuned — **default di Docker** (alur juri) |
+| `naive` | baseline moving average — default saat menjalankan uvicorn langsung, supaya dev bisa jalan tanpa memasang torch |
+
+UI selalu menyebut forecaster mana yang dipakai di ringkasan hasil, jadi hasil baseline tidak akan tertukar dengan hasil AI.
+
+### Melatih ulang & mengunggah bobot (untuk tim)
+
+```bash
+cd model/training
+pip install -r ../../backend/requirements-model.txt   # torch CPU + chronos
+python finetune_chronos.py ../data_work/train.parquet --max-stores 100   # butuh GPU
+python eval_chronos.py ../../data/preprocessed_real.csv --checkpoint ../checkpoints/chronos-finetuned
+
+huggingface-cli login                    # butuh token Write dari huggingface.co/settings/tokens
+python push_to_hf.py kenrockender/StockCerdasModel
+```
+
+Repo bobot **wajib public** — kalau private, `docker build` penguji gagal karena mereka tidak punya token.
 
 ## Format CSV input
 

@@ -1,11 +1,22 @@
 services:
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        # Repo Model HuggingFace berisi checkpoint fine-tuned. Bobot diunduh
+        # saat BUILD lalu ditanam di image (lihat backend/Dockerfile), sehingga
+        # `docker compose up` tidak butuh internet.
+        CHRONOS_MODEL_ID: ${CHRONOS_MODEL_ID:-kenrockender/StockCerdasModel}
     ports:
       - "8000:8000"
+    environment:
+      # "chronos" = model fine-tuned (default alur juri) | "naive" = baseline
+      MODEL_BACKEND: ${MODEL_BACKEND:-chronos}
     volumes:
-      # checkpoint model fine-tuned di-mount (di-load statis saat startup — PRD §7.3)
-      - ./model/checkpoints:/app/model/checkpoints:ro
+      # CATATAN: model/checkpoints SENGAJA tidak di-mount. Bobot sudah ditanam
+      # di image saat build; me-mount folder host di atasnya justru akan
+      # MENUTUPI bobot tersebut dan membuat backend gagal start di mesin yang
+      # folder checkpoint-nya kosong (mis. laptop juri yang baru clone).
       - ./data/demo:/app/data/demo:ro
 
   frontend:

@@ -1,0 +1,13 @@
+# Dependensi inference model (MODEL_BACKEND=chronos).
+#
+# Dipisah dari requirements.txt karena berat (~250 MB) dan tidak dibutuhkan
+# saat memakai baseline naive. Image backend memasang keduanya.
+#
+# CPU-only: juri menjalankan produk lewat `docker compose` tanpa GPU, dan wheel
+# CUDA ~2,5 GB (vs ~250 MB CPU) hanya akan menggelembungkan image tanpa guna.
+# Untuk fine-tuning di GPU, pasang torch versi CUDA secara terpisah — lihat
+# model/training/README.md.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch>=2.0
+chronos-forecasting>=2.0

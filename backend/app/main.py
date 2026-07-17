@@ -7,6 +7,7 @@ Alur: CSV (upload atau dataset demo) -> validasi (validation.py)
 
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import config
@@ -82,10 +83,23 @@ async def create_recommendations(
         )
 
     raw = _baca_demo(demo_dataset) if demo_dataset else await file.read()
+
+    # Inference + rule engine adalah kerja CPU berat (detik, bukan milidetik).
+    # Menjalankannya langsung di dalam `async def` akan MEMBEKUKAN event loop
+    # sampai selesai — server berhenti melayani request lain, termasuk health
+    # check. Dilempar ke threadpool supaya loop tetap hidup.
+    return await run_in_threadpool(_proses, raw, demo_dataset)
+
+
+def _proses(raw: bytes, demo_dataset: str | None) -> RecommendationResponse:
     v = parse_and_validate(raw)
 
+    # Dikumpulkan dulu, baru diramal sekali jalan: model neural jauh lebih
+    # cepat saat di-batch (lihat BATCH_SIZE di chronos_forecaster.py).
     rekomendasi: list[Rekomendasi] = []
     n_belum_cukup = 0
+    antre: list[tuple[str, str, int, int | None]] = []
+    deret = []
 
     for sku_id, grp in v.df.groupby("sku_id", sort=False):
         nama = str(grp["nama_produk"].iloc[-1])
@@ -107,20 +121,30 @@ async def create_recommendations(
             )
             continue
 
-        fc = forecaster.forecast(
-            to_daily_series(grp), config.FORECAST_HORIZON_DAYS
-        )
-        rekomendasi.append(buat_rekomendasi(str(sku_id), nama, stok, shelf, fc))
+        antre.append((str(sku_id), nama, stok, shelf))
+        deret.append(to_daily_series(grp))
+
+    if deret:
+        forecasts = forecaster.forecast_batch(deret, config.FORECAST_HORIZON_DAYS)
+        for (sku_id, nama, stok, shelf), fc in zip(antre, forecasts):
+            rekomendasi.append(buat_rekomendasi(sku_id, nama, stok, shelf, fc))
 
     catatan = list(v.catatan)
     if demo_dataset:
         info = config.DEMO_DATASET_INFO.get(demo_dataset)
         if info:
             catatan.insert(0, info["catatan"])
+    # Pengguna berhak tahu forecast-nya dari mana — jangan sampai hasil moving
+    # average disangka hasil AI, atau sebaliknya.
     if config.MODEL_BACKEND == "naive":
         catatan.append(
-            "Forecast memakai baseline naive (moving average) — "
-            "model fine-tuned akan menggantikannya."
+            "Forecast memakai baseline naive (moving average), bukan model AI — "
+            "jalankan dengan MODEL_BACKEND=chronos untuk memakai model fine-tuned."
+        )
+    else:
+        catatan.append(
+            "Forecast memakai Chronos-T5-mini yang di-fine-tune di atas data "
+            "FreshRetailNet-50K."
         )
 
     return RecommendationResponse(
