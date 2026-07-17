@@ -103,10 +103,10 @@ Satu orang boleh pegang lebih dari satu kode. Semua anggota: hadir AIC Talks 25 
 ## Fase 5 — Dokumentasi, Video, Proposal (13–19 Agustus) → M5
 
 - [ ] **PM2** — README final: setup `docker compose up` langkah demi langkah, struktur repo, cara reproduce fine-tuning, sitasi FreshRetailNet-50K
-- [ ] **T3** — **Reproducibility test oleh orang yang TIDAK menulis kodenya**: clone bersih di mesin lain → ikuti README kata per kata → aplikasi jalan. Ulangi sampai lulus tanpa bantuan lisan
+- [x] **T3** (LULUS 17 Juli — clone bersih 1,3 MB → `docker compose build --no-cache` → aplikasi jalan penuh dgn model fine-tuned, demo 0,9 detik; diulang lagi menjelang submit) — **Reproducibility test oleh orang yang TIDAK menulis kodenya**: clone bersih di mesin lain → ikuti README kata per kata → aplikasi jalan. Ulangi sampai lulus tanpa bantuan lisan
 - [~] **PM3** — draft lengkap ada di `PROPOSAL.md` (~8 hal, batas 20). Sisa: isi placeholder, verifikasi statistik §2, ekspor PDF — Draft lengkap proposal (≤ 20 halaman): gaya iteratif-reflektif (alternatif yang ditolak + alasan), bagian Business Value & Governance (bonus 3,5%), tabel evaluasi model, daftar pustaka
-- [ ] **PM4** — **Video proof of work** (≤ 7 menit, unlisted): tulis checklist adegan (compose up → upload demo → hasil → demo kasus error) → **latihan dry-run sampai lancar** → rekam double screen (terminal + aplikasi + timestamp) sekali jalan, tanpa cut, fast-forward boleh. Judul: `COMPFEST 18 AIC: PROOF OF WORK - [Nama Tim] - [Nama Proyek]`
-- [ ] **PM5** — **Video promosi** (≤ 5 menit, public, 720p+, MP4): naskah masalah (angka §2) → proses perancangan → demo → dampak; boleh diedit bebas. Judul: `COMPFEST 18 AIC: [Nama Tim] - [Nama Proyek]`
+- [~] **PM4** — naskah + checklist lengkap di `VIDEO.md`; sisa: dry run 2× lalu rekam — **Video proof of work** (≤ 7 menit, unlisted): tulis checklist adegan (compose up → upload demo → hasil → demo kasus error) → **latihan dry-run sampai lancar** → rekam double screen (terminal + aplikasi + timestamp) sekali jalan, tanpa cut, fast-forward boleh. Judul: `COMPFEST 18 AIC: PROOF OF WORK - [Nama Tim] - [Nama Proyek]`
+- [~] **PM5** — naskah lengkap di `VIDEO.md`; sisa: rekam — **Video promosi** (≤ 5 menit, public, 720p+, MP4): naskah masalah (angka §2) → proses perancangan → demo → dampak; boleh diedit bebas. Judul: `COMPFEST 18 AIC: [Nama Tim] - [Nama Proyek]`
 
 **DoD M5 (19 Agustus):** reproducibility test lulus; draft proposal + kedua video versi 1 selesai.
 **Catatan urutan:** PM4 wajib DIREKAM SETELAH feature freeze — video harus menggambarkan kondisi MVP terakhir (panitia cross-check dengan repo).
